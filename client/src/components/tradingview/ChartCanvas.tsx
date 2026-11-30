@@ -1,0 +1,815 @@
+import React, { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
+import {
+  createChart,
+  IChartApi,
+  ISeriesApi,
+  CandlestickData,
+  LineData,
+  Time,
+  ColorType,
+  CandlestickSeries,
+  LineSeries,
+  HistogramSeries,
+  AreaSeries,
+  PriceScaleMode,
+} from 'lightweight-charts';
+import { Eye, EyeOff, Settings, X } from 'lucide-react';
+import { ChartStyleType, DrawingItem, DrawingToolId, IndicatorSettings, OHLCData, Point } from './types';
+
+export interface ChartCanvasHandle {
+  getChartCanvas: () => HTMLCanvasElement | null;
+  setVisibleRange: (fromLogical: number, toLogical: number) => void;
+  resetLogicalRange: () => void;
+  timeScale: () => any;
+  chartApi: () => IChartApi | null;
+}
+
+interface ChartCanvasProps {
+  candles: any[];
+  chartStyle: ChartStyleType;
+  indicators: IndicatorSettings;
+  onUpdateIndicators: (updater: (prev: IndicatorSettings) => IndicatorSettings) => void;
+  activeDrawingTool: DrawingToolId;
+  onDrawingComplete: (drawing: DrawingItem) => void;
+  drawings: DrawingItem[];
+  drawingsHidden: boolean;
+  drawingsLocked: boolean;
+  gridlinesVisible: boolean;
+  percentScale: boolean;
+  logScale: boolean;
+  autoScale: boolean;
+  currentSymbol: string;
+}
+
+export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
+  (
+    {
+      candles,
+      chartStyle,
+      indicators,
+      onUpdateIndicators,
+      activeDrawingTool,
+      onDrawingComplete,
+      drawings,
+      drawingsHidden,
+      drawingsLocked,
+      gridlinesVisible,
+      percentScale,
+      logScale,
+      autoScale,
+      currentSymbol,
+    },
+    ref
+  ) => {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
+
+    const chartRef = useRef<IChartApi | null>(null);
+    const mainSeriesRef = useRef<ISeriesApi<any> | null>(null);
+    const volumeSeriesRef = useRef<ISeriesApi<'Histogram'> | null>(null);
+    const ema20SeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
+    const sma50SeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
+    const bbUpperSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
+    const bbLowerSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
+
+    const [hoveredOHLC, setHoveredOHLC] = useState<OHLCData | null>(null);
+    const [latestOHLC, setLatestOHLC] = useState<OHLCData | null>(null);
+    const [currentEmaVal, setCurrentEmaVal] = useState<number | null>(null);
+    const [currentSmaVal, setCurrentSmaVal] = useState<number | null>(null);
+
+    // In-progress drawing state
+    const [isDrawing, setIsDrawing] = useState<boolean>(false);
+    const [currentDrawingPoints, setCurrentDrawingPoints] = useState<Point[]>([]);
+
+    useImperativeHandle(ref, () => ({
+      getChartCanvas: () => {
+        if (!containerRef.current) return null;
+        return containerRef.current.querySelector('canvas');
+      },
+      setVisibleRange: (fromLogical: number, toLogical: number) => {
+        if (!chartRef.current) return;
+        chartRef.current.timeScale().setVisibleLogicalRange({
+          from: fromLogical,
+          to: toLogical,
+        });
+      },
+      resetLogicalRange: () => {
+        if (!chartRef.current) return;
+        chartRef.current.timeScale().resetTimeScale();
+      },
+      timeScale: () => chartRef.current?.timeScale(),
+      chartApi: () => chartRef.current,
+    }));
+
+    // 1. INITIALIZE CHART INSTANCE WITH NO WATERMARK
+    useEffect(() => {
+      if (!containerRef.current) return;
+
+      // Clean up previous instance
+      if (chartRef.current) {
+        chartRef.current.remove();
+        chartRef.current = null;
+      }
+
+      const container = containerRef.current;
+      const chart = createChart(container, {
+        width: container.clientWidth,
+        height: container.clientHeight,
+        layout: {
+          background: { type: ColorType.Solid, color: '#131722' },
+          textColor: '#787B86',
+          fontSize: 11,
+          fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+          attributionLogo: false, // CRITICAL: COMPLETELY REMOVES BOTTOM-LEFT "TV" LOGO
+        },
+        grid: {
+          vertLines: { color: gridlinesVisible ? '#2A2E39' : 'transparent' },
+          horzLines: { color: gridlinesVisible ? '#2A2E39' : 'transparent' },
+        },
+        crosshair: {
+          mode: 1, // Magnet crosshair
+          vertLine: {
+            color: '#758696',
+            width: 1,
+            style: 2, // Dashed
+            labelBackgroundColor: '#2A2E39',
+          },
+          horzLine: {
+            color: '#758696',
+            width: 1,
+            style: 2, // Dashed
+            labelBackgroundColor: '#2A2E39',
+          },
+        },
+        rightPriceScale: {
+          borderColor: '#2A2E39',
+          textColor: '#94A3B8',
+          autoScale: autoScale,
+          mode: percentScale
+            ? PriceScaleMode.Percentage
+            : logScale
+            ? PriceScaleMode.Logarithmic
+            : PriceScaleMode.Normal,
+        },
+        timeScale: {
+          borderColor: '#2A2E39',
+          timeVisible: true,
+          secondsVisible: false,
+        },
+      });
+
+      chartRef.current = chart;
+
+      // Volume Histogram on bottom 20%
+      const volumeSeries = chart.addSeries(HistogramSeries, {
+        priceFormat: { type: 'volume' },
+        priceScaleId: 'volume',
+      });
+      chart.priceScale('volume').applyOptions({
+        scaleMargins: { top: 0.8, bottom: 0 },
+      });
+      volumeSeriesRef.current = volumeSeries;
+
+      // EMA 20
+      const ema20 = chart.addSeries(LineSeries, {
+        color: indicators.ema20.color,
+        lineWidth: 1,
+        visible: indicators.ema20.enabled && indicators.ema20.visible,
+      });
+      ema20SeriesRef.current = ema20;
+
+      // SMA 50
+      const sma50 = chart.addSeries(LineSeries, {
+        color: indicators.sma50.color,
+        lineWidth: 1,
+        visible: indicators.sma50.enabled && indicators.sma50.visible,
+      });
+      sma50SeriesRef.current = sma50;
+
+      // Bollinger Bands Upper & Lower
+      const bbUpper = chart.addSeries(LineSeries, {
+        color: indicators.bollinger.color,
+        lineWidth: 1,
+        lineStyle: 2,
+        visible: indicators.bollinger.enabled && indicators.bollinger.visible,
+      });
+      bbUpperSeriesRef.current = bbUpper;
+
+      const bbLower = chart.addSeries(LineSeries, {
+        color: indicators.bollinger.color,
+        lineWidth: 1,
+        lineStyle: 2,
+        visible: indicators.bollinger.enabled && indicators.bollinger.visible,
+      });
+      bbLowerSeriesRef.current = bbLower;
+
+      // Crosshair move listener for dynamic live OHLC legend
+      chart.subscribeCrosshairMove((param) => {
+        if (!param || !param.time || !param.seriesData || !mainSeriesRef.current) {
+          setHoveredOHLC(null);
+          return;
+        }
+
+        const data: any = param.seriesData.get(mainSeriesRef.current);
+        if (data) {
+          const o = data.open ?? data.value;
+          const h = data.high ?? data.value;
+          const l = data.low ?? data.value;
+          const c = data.close ?? data.value;
+          const change = c - o;
+          const changePercent = o > 0 ? (change / o) * 100 : 0;
+
+          setHoveredOHLC({
+            time: Number(param.time),
+            open: o,
+            high: h,
+            low: l,
+            close: c,
+            volume: 0,
+            change,
+            changePercent,
+          });
+
+          // Check indicator values at hovered bar
+          if (ema20SeriesRef.current) {
+            const emaData: any = param.seriesData.get(ema20SeriesRef.current);
+            if (emaData && emaData.value) setCurrentEmaVal(emaData.value);
+          }
+          if (sma50SeriesRef.current) {
+            const smaData: any = param.seriesData.get(sma50SeriesRef.current);
+            if (smaData && smaData.value) setCurrentSmaVal(smaData.value);
+          }
+        } else {
+          setHoveredOHLC(null);
+        }
+      });
+
+      // Resize observer
+      const resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+            chart.applyOptions({
+              width: entry.contentRect.width,
+              height: entry.contentRect.height,
+            });
+            drawOverlay();
+          }
+        }
+      });
+      resizeObserver.observe(container);
+
+      return () => {
+        resizeObserver.disconnect();
+        chart.remove();
+        chartRef.current = null;
+      };
+    }, []);
+
+    // 2. TOGGLE OR RECREATE MAIN SERIES WHEN CHART STYLE CHANGES
+    useEffect(() => {
+      if (!chartRef.current) return;
+      const chart = chartRef.current;
+
+      // Remove existing main series
+      if (mainSeriesRef.current) {
+        chart.removeSeries(mainSeriesRef.current);
+        mainSeriesRef.current = null;
+      }
+
+      if (chartStyle === 'candles') {
+        const series = chart.addSeries(CandlestickSeries, {
+          upColor: '#089981',
+          downColor: '#F23645',
+          borderVisible: false,
+          wickUpColor: '#089981',
+          wickDownColor: '#F23645',
+        });
+        mainSeriesRef.current = series;
+      } else if (chartStyle === 'hollow') {
+        const series = chart.addSeries(CandlestickSeries, {
+          upColor: 'transparent',
+          downColor: '#F23645',
+          borderVisible: true,
+          borderColor: '#089981',
+          borderUpColor: '#089981',
+          borderDownColor: '#F23645',
+          wickUpColor: '#089981',
+          wickDownColor: '#F23645',
+        });
+        mainSeriesRef.current = series;
+      } else if (chartStyle === 'line') {
+        const series = chart.addSeries(LineSeries, {
+          color: '#2962FF',
+          lineWidth: 2,
+        });
+        mainSeriesRef.current = series;
+      } else if (chartStyle === 'area') {
+        const series = chart.addSeries(AreaSeries, {
+          topColor: 'rgba(41, 98, 255, 0.4)',
+          bottomColor: 'rgba(41, 98, 255, 0.0)',
+          lineColor: '#2962FF',
+          lineWidth: 2,
+        });
+        mainSeriesRef.current = series;
+      }
+
+      // Re-populate candles if available
+      if (candles && candles.length > 0) {
+        applyCandlesData(candles);
+      }
+    }, [chartStyle]);
+
+    // 3. APPLY DATA & COMPUTE TECHNICAL INDICATORS
+    const applyCandlesData = (rawCandles: any[]) => {
+      if (!mainSeriesRef.current || !rawCandles || rawCandles.length === 0) return;
+
+      const formattedCandles: CandlestickData<Time>[] = [];
+      const lineData: LineData<Time>[] = [];
+      const volumeData: any[] = [];
+
+      rawCandles.forEach((c) => {
+        const t = (c.time ?? Math.floor(new Date(c.timestamp).getTime() / 1000)) as Time;
+        const o = Number(c.open);
+        const h = Number(c.high);
+        const l = Number(c.low);
+        const cl = Number(c.close);
+        const vol = Number(c.volume || 1000);
+
+        formattedCandles.push({
+          time: t,
+          open: o,
+          high: h,
+          low: l,
+          close: cl,
+        });
+
+        lineData.push({
+          time: t,
+          value: cl,
+        });
+
+        volumeData.push({
+          time: t,
+          value: vol,
+          color: cl >= o ? 'rgba(8, 153, 129, 0.25)' : 'rgba(242, 54, 69, 0.25)',
+        });
+      });
+
+      if (chartStyle === 'candles' || chartStyle === 'hollow') {
+        (mainSeriesRef.current as ISeriesApi<'Candlestick'>).setData(formattedCandles);
+      } else {
+        (mainSeriesRef.current as ISeriesApi<'Line' | 'Area'>).setData(lineData);
+      }
+
+      if (volumeSeriesRef.current) {
+        volumeSeriesRef.current.setData(volumeData);
+      }
+
+      // Update Latest OHLC in Legend
+      const last = rawCandles[rawCandles.length - 1];
+      if (last) {
+        const o = Number(last.open);
+        const h = Number(last.high);
+        const l = Number(last.low);
+        const cl = Number(last.close);
+        const change = cl - o;
+        const changePercent = o > 0 ? (change / o) * 100 : 0;
+        setLatestOHLC({
+          time: Number(last.time ?? 0),
+          open: o,
+          high: h,
+          low: l,
+          close: cl,
+          volume: Number(last.volume || 0),
+          change,
+          changePercent,
+        });
+      }
+
+      // Compute EMA 20
+      if (ema20SeriesRef.current && indicators.ema20.enabled) {
+        const k = 2 / (indicators.ema20.period + 1);
+        let ema = lineData[0]?.value || 0;
+        const emaData: LineData<Time>[] = [];
+
+        lineData.forEach((pt, idx) => {
+          if (idx === 0) {
+            ema = pt.value;
+          } else {
+            ema = pt.value * k + ema * (1 - k);
+          }
+          emaData.push({ time: pt.time, value: round(ema, 4) });
+        });
+        ema20SeriesRef.current.setData(emaData);
+        if (emaData.length > 0) setCurrentEmaVal(emaData[emaData.length - 1].value);
+      }
+
+      // Compute SMA 50
+      if (sma50SeriesRef.current && indicators.sma50.enabled) {
+        const p = indicators.sma50.period;
+        const smaData: LineData<Time>[] = [];
+        for (let i = 0; i < lineData.length; i++) {
+          if (i >= p - 1) {
+            const sum = lineData.slice(i - p + 1, i + 1).reduce((acc, curr) => acc + curr.value, 0);
+            smaData.push({ time: lineData[i].time, value: round(sum / p, 4) });
+          }
+        }
+        sma50SeriesRef.current.setData(smaData);
+        if (smaData.length > 0) setCurrentSmaVal(smaData[smaData.length - 1].value);
+      }
+
+      // Compute Bollinger Bands (20, 2)
+      if (bbUpperSeriesRef.current && bbLowerSeriesRef.current && indicators.bollinger.enabled) {
+        const p = indicators.bollinger.period;
+        const mul = indicators.bollinger.stdDev;
+        const upperData: LineData<Time>[] = [];
+        const lowerData: LineData<Time>[] = [];
+
+        for (let i = 0; i < lineData.length; i++) {
+          if (i >= p - 1) {
+            const slice = lineData.slice(i - p + 1, i + 1);
+            const mean = slice.reduce((acc, curr) => acc + curr.value, 0) / p;
+            const variance = slice.reduce((acc, curr) => acc + Math.pow(curr.value - mean, 2), 0) / p;
+            const std = Math.sqrt(variance);
+            upperData.push({ time: lineData[i].time, value: round(mean + std * mul, 4) });
+            lowerData.push({ time: lineData[i].time, value: round(mean - std * mul, 4) });
+          }
+        }
+        bbUpperSeriesRef.current.setData(upperData);
+        bbLowerSeriesRef.current.setData(lowerData);
+      }
+    };
+
+    const round = (num: number, dec: number) => {
+      const f = Math.pow(10, dec);
+      return Math.round(num * f) / f;
+    };
+
+    useEffect(() => {
+      applyCandlesData(candles);
+    }, [candles, indicators]);
+
+    // Update indicator visibility
+    useEffect(() => {
+      ema20SeriesRef.current?.applyOptions({
+        visible: indicators.ema20.enabled && indicators.ema20.visible,
+      });
+      sma50SeriesRef.current?.applyOptions({
+        visible: indicators.sma50.enabled && indicators.sma50.visible,
+      });
+      bbUpperSeriesRef.current?.applyOptions({
+        visible: indicators.bollinger.enabled && indicators.bollinger.visible,
+      });
+      bbLowerSeriesRef.current?.applyOptions({
+        visible: indicators.bollinger.enabled && indicators.bollinger.visible,
+      });
+    }, [indicators]);
+
+    // Update gridlines & scales
+    useEffect(() => {
+      if (!chartRef.current) return;
+      chartRef.current.applyOptions({
+        grid: {
+          vertLines: { color: gridlinesVisible ? '#2A2E39' : 'transparent' },
+          horzLines: { color: gridlinesVisible ? '#2A2E39' : 'transparent' },
+        },
+        rightPriceScale: {
+          autoScale: autoScale,
+          mode: percentScale
+            ? PriceScaleMode.Percentage
+            : logScale
+            ? PriceScaleMode.Logarithmic
+            : PriceScaleMode.Normal,
+        },
+      });
+    }, [gridlinesVisible, percentScale, logScale, autoScale]);
+
+    // 4. DRAWING CANVAS OVERLAY RENDERING
+    const drawOverlay = () => {
+      const canvas = overlayCanvasRef.current;
+      if (!canvas || !containerRef.current) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const rect = containerRef.current.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (drawingsHidden) return;
+
+      // Render finished drawings
+      drawings.forEach((item) => {
+        renderDrawingItem(ctx, item);
+      });
+
+      // Render in-progress drawing
+      if (isDrawing && currentDrawingPoints.length > 0) {
+        renderDrawingItem(ctx, {
+          id: 'temp',
+          tool: activeDrawingTool,
+          points: currentDrawingPoints,
+          completed: false,
+        });
+      }
+    };
+
+    const renderDrawingItem = (ctx: CanvasRenderingContext2D, item: DrawingItem) => {
+      const pts = item.points;
+      if (!pts || pts.length === 0) return;
+
+      ctx.save();
+      ctx.lineWidth = 1.5;
+
+      if (item.tool === 'trendline' && pts.length >= 2) {
+        ctx.strokeStyle = '#2962FF';
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.lineTo(pts[1].x, pts[1].y);
+        ctx.stroke();
+
+        // Draw anchor handle circles
+        [pts[0], pts[1]].forEach((p) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (item.tool === 'ray' && pts.length >= 2) {
+        ctx.strokeStyle = '#089981';
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        // Extend to canvas right boundary
+        ctx.lineTo(ctx.canvas.width, pts[0].y);
+        ctx.stroke();
+      } else if (item.tool === 'fibonacci' && pts.length >= 2) {
+        const topY = Math.min(pts[0].y, pts[1].y);
+        const bottomY = Math.max(pts[0].y, pts[1].y);
+        const height = bottomY - topY;
+        const leftX = Math.min(pts[0].x, pts[1].x);
+        const rightX = Math.max(pts[0].x, pts[1].x) + 200;
+
+        const levels = [
+          { level: '0.0%', pct: 0, color: '#787B86' },
+          { level: '23.6%', pct: 0.236, color: '#F23645' },
+          { level: '38.2%', pct: 0.382, color: '#FF9800' },
+          { level: '50.0%', pct: 0.5, color: '#089981' },
+          { level: '61.8%', pct: 0.618, color: '#2962FF' },
+          { level: '100.0%', pct: 1.0, color: '#787B86' },
+        ];
+
+        levels.forEach((lvl) => {
+          const y = topY + height * lvl.pct;
+          ctx.strokeStyle = lvl.color;
+          ctx.beginPath();
+          ctx.moveTo(leftX, y);
+          ctx.lineTo(rightX, y);
+          ctx.stroke();
+
+          ctx.fillStyle = lvl.color;
+          ctx.font = '10px monospace';
+          ctx.fillText(`Fib ${lvl.level}`, rightX - 60, y - 3);
+        });
+      } else if (item.tool === 'brush') {
+        ctx.strokeStyle = '#FF9800';
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+      } else if (item.tool === 'text' && pts.length >= 1) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(item.text || 'Annotation Note', pts[0].x, pts[0].y);
+      } else if (item.tool === 'long_position' && pts.length >= 2) {
+        const entryY = pts[0].y;
+        const targetY = pts[1].y;
+        const stopY = entryY + (entryY - targetY) * 0.5;
+        const w = 120;
+
+        // Profit green box
+        ctx.fillStyle = 'rgba(8, 153, 129, 0.25)';
+        ctx.fillRect(pts[0].x, targetY, w, entryY - targetY);
+
+        // Loss red box
+        ctx.fillStyle = 'rgba(242, 54, 69, 0.25)';
+        ctx.fillRect(pts[0].x, entryY, w, stopY - entryY);
+
+        ctx.strokeStyle = '#089981';
+        ctx.strokeRect(pts[0].x, targetY, w, entryY - targetY);
+        ctx.strokeStyle = '#F23645';
+        ctx.strokeRect(pts[0].x, entryY, w, stopY - entryY);
+      } else if (item.tool === 'ruler' && pts.length >= 2) {
+        ctx.strokeStyle = '#2962FF';
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(pts[0].x, pts[0].y, pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(41, 98, 255, 0.15)';
+        ctx.fillRect(pts[0].x, pts[0].y, pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+
+        const deltaY = Math.abs(pts[1].y - pts[0].y);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '10px monospace';
+        ctx.fillText(`Δ: ${deltaY.toFixed(1)}px`, pts[1].x + 5, pts[1].y);
+      }
+
+      ctx.restore();
+    };
+
+    useEffect(() => {
+      drawOverlay();
+    }, [drawings, currentDrawingPoints, isDrawing, drawingsHidden]);
+
+    // 5. DRAWING TOOL MOUSE HANDLERS
+    const handleCanvasMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+      if (activeDrawingTool === 'cursor' || drawingsLocked) return;
+
+      const rect = overlayCanvasRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      if (!isDrawing) {
+        setIsDrawing(true);
+        setCurrentDrawingPoints([{ x, y }]);
+      } else {
+        // Complete two-point tools
+        const updated = [...currentDrawingPoints, { x, y }];
+        setIsDrawing(false);
+        setCurrentDrawingPoints([]);
+        onDrawingComplete({
+          id: `draw-${Date.now()}`,
+          tool: activeDrawingTool,
+          points: updated,
+          completed: true,
+          text: activeDrawingTool === 'text' ? prompt('Enter note text:') || 'Note' : undefined,
+        });
+      }
+    };
+
+    const handleCanvasMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+      if (!isDrawing || drawingsLocked) return;
+      const rect = overlayCanvasRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      if (activeDrawingTool === 'brush') {
+        setCurrentDrawingPoints((prev) => [...prev, { x, y }]);
+      } else {
+        setCurrentDrawingPoints([currentDrawingPoints[0], { x, y }]);
+      }
+    };
+
+    const handleCanvasMouseUp = () => {
+      if (activeDrawingTool === 'brush' && isDrawing) {
+        setIsDrawing(false);
+        onDrawingComplete({
+          id: `draw-${Date.now()}`,
+          tool: 'brush',
+          points: currentDrawingPoints,
+          completed: true,
+        });
+        setCurrentDrawingPoints([]);
+      }
+    };
+
+    const activeOHLC = hoveredOHLC || latestOHLC;
+
+    return (
+      <div className="flex-1 w-full h-full relative overflow-hidden bg-[#131722] select-none">
+        {/* Dynamic Live Top-Left OHLC Legend Header */}
+        <div className="absolute top-2 left-3 z-20 pointer-events-none flex flex-col gap-1 font-mono text-[11px]">
+          {/* Symbol + OHLC */}
+          <div className="flex flex-wrap items-center gap-2.5 text-[#D1D4DC]">
+            <span className="font-bold text-white text-xs">{currentSymbol}</span>
+            {activeOHLC && (
+              <>
+                <span>
+                  O <strong className="text-white">${activeOHLC.open.toFixed(2)}</strong>
+                </span>
+                <span>
+                  H <strong className="text-[#089981]">${activeOHLC.high.toFixed(2)}</strong>
+                </span>
+                <span>
+                  L <strong className="text-[#F23645]">${activeOHLC.low.toFixed(2)}</strong>
+                </span>
+                <span>
+                  C <strong className="text-white">${activeOHLC.close.toFixed(2)}</strong>
+                </span>
+                <span
+                  className={`font-bold ${
+                    (activeOHLC.change ?? 0) >= 0 ? 'text-[#089981]' : 'text-[#F23645]'
+                  }`}
+                >
+                  {(activeOHLC.change ?? 0) >= 0 ? '+' : ''}
+                  {activeOHLC.change?.toFixed(2)} (
+                  {(activeOHLC.changePercent ?? 0) >= 0 ? '+' : ''}
+                  {activeOHLC.changePercent?.toFixed(2)}%)
+                </span>
+              </>
+            )}
+          </div>
+
+          {/* Active Indicator Hover Rows */}
+          {indicators.ema20.enabled && (
+            <div className="flex items-center gap-1.5 text-[10px] text-[#787B86] pointer-events-auto group">
+              <span style={{ color: indicators.ema20.color }} className="font-bold">
+                EMA ({indicators.ema20.period}) {currentEmaVal ? currentEmaVal.toFixed(2) : ''}
+              </span>
+              <div className="hidden group-hover:flex items-center gap-1">
+                <button
+                  onClick={() =>
+                    onUpdateIndicators((prev) => ({
+                      ...prev,
+                      ema20: { ...prev.ema20, visible: !prev.ema20.visible },
+                    }))
+                  }
+                  className="hover:text-white"
+                  title="Toggle visibility"
+                >
+                  {indicators.ema20.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                </button>
+                <button
+                  onClick={() => {
+                    const newP = prompt('EMA Period:', String(indicators.ema20.period));
+                    if (newP && !isNaN(Number(newP))) {
+                      onUpdateIndicators((prev) => ({
+                        ...prev,
+                        ema20: { ...prev.ema20, period: Number(newP) },
+                      }));
+                    }
+                  }}
+                  className="hover:text-white"
+                  title="Edit period"
+                >
+                  <Settings className="w-3 h-3" />
+                </button>
+                <button
+                  onClick={() =>
+                    onUpdateIndicators((prev) => ({
+                      ...prev,
+                      ema20: { ...prev.ema20, enabled: false },
+                    }))
+                  }
+                  className="hover:text-white"
+                  title="Remove"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {indicators.sma50.enabled && (
+            <div className="flex items-center gap-1.5 text-[10px] text-[#787B86] pointer-events-auto group">
+              <span style={{ color: indicators.sma50.color }} className="font-bold">
+                SMA ({indicators.sma50.period}) {currentSmaVal ? currentSmaVal.toFixed(2) : ''}
+              </span>
+              <div className="hidden group-hover:flex items-center gap-1">
+                <button
+                  onClick={() =>
+                    onUpdateIndicators((prev) => ({
+                      ...prev,
+                      sma50: { ...prev.sma50, visible: !prev.sma50.visible },
+                    }))
+                  }
+                  className="hover:text-white"
+                >
+                  {indicators.sma50.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                </button>
+                <button
+                  onClick={() =>
+                    onUpdateIndicators((prev) => ({
+                      ...prev,
+                      sma50: { ...prev.sma50, enabled: false },
+                    }))
+                  }
+                  className="hover:text-white"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Underlying Lightweight-Charts DOM Container */}
+        <div ref={containerRef} className="w-full h-full" />
+
+        {/* HTML5 Canvas Drawing Overlay Layer */}
+        <canvas
+          ref={overlayCanvasRef}
+          onMouseDown={handleCanvasMouseDown}
+          onMouseMove={handleCanvasMouseMove}
+          onMouseUp={handleCanvasMouseUp}
+          className={`absolute inset-0 z-10 ${
+            activeDrawingTool === 'cursor' ? 'pointer-events-none' : 'cursor-crosshair'
+          }`}
+        />
+      </div>
+    );
+  }
+);

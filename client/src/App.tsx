@@ -6,7 +6,7 @@ import { LandingPage } from './components/LandingPage';
 import { UnifiedHome } from './components/home/UnifiedHome';
 import { MatchCenter } from './components/sports/MatchCenter';
 import { MatchDetailsPage } from './components/sports/MatchDetailsPage';
-import { CryptoIntelligenceHub } from './components/crypto/CryptoIntelligenceHub';
+import { SuperchartTerminal } from './components/tradingview/SuperchartTerminal';
 import { EntertainmentDiscovery } from './components/entertainment/EntertainmentDiscovery';
 import { AuthGateway } from './components/AuthGateway';
 import { CustomerProfile } from './components/profile/CustomerProfile';
@@ -61,22 +61,21 @@ export const App: React.FC = () => {
     localStorage.removeItem('pesaflip_auth_session');
   };
 
-  // Determine if on landing page or auth page
+  // Determine if on landing page or auth page or full-bleed terminal
   const isLandingPage = location.pathname === '/' && !session;
   const isAuthPage = location.pathname === '/auth';
+  const isTerminalPage = location.pathname.startsWith('/tradingview') || location.pathname.startsWith('/crypto');
   const hidePlatformShell = isLandingPage || isAuthPage;
 
   return (
-    <div className={`min-h-screen flex flex-col antialiased relative overflow-x-hidden micro-grid-bg font-sans transition-colors duration-200 ${
-      isDark
-        ? 'bg-[#050608] text-[#EDEEF0] selection:bg-[#3E4FFF]/30 selection:text-[#8D9BFF]'
-        : 'bg-[#FAFAFB] text-[#111318] selection:bg-[#3E4FFF]/20 selection:text-[#3E4FFF]'
-    }`}>
+    <div className={`min-h-screen flex flex-col antialiased relative overflow-x-hidden micro-grid-bg font-sans transition-colors duration-200 ${isDark
+      ? 'bg-[#050608] text-[#EDEEF0] selection:bg-[#3E4FFF]/30 selection:text-[#8D9BFF]'
+      : 'bg-[#FAFAFB] text-[#111318] selection:bg-[#3E4FFF]/20 selection:text-[#3E4FFF]'
+      }`}>
       {/* Background Micro1 Noise Layer & Ambient Electric Blue Spotlight */}
       <div className="fixed inset-0 pointer-events-none grain-overlay z-0 opacity-40" />
-      <div className={`fixed top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[500px] bg-gradient-to-b from-[#3E4FFF]/[0.15] via-[#00D2FF]/[0.05] to-transparent blur-[120px] pointer-events-none z-0 ${
-        isDark ? 'opacity-100' : 'opacity-40'
-      }`} />
+      <div className={`fixed top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[500px] bg-gradient-to-b from-[#3E4FFF]/[0.15] via-[#00D2FF]/[0.05] to-transparent blur-[120px] pointer-events-none z-0 ${isDark ? 'opacity-100' : 'opacity-40'
+        }`} />
 
       {/* Unified Global Platform Navigation */}
       {!hidePlatformShell && (
@@ -104,7 +103,7 @@ export const App: React.FC = () => {
       {/* Main Content Viewport */}
       <main
         className={`flex-1 w-full mx-auto relative z-10 ${
-          hidePlatformShell
+          hidePlatformShell || isTerminalPage
             ? 'w-full'
             : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-8'
         }`}
@@ -179,7 +178,7 @@ export const App: React.FC = () => {
             path="/tradingview"
             element={
               session ? (
-                <CryptoIntelligenceHub apiBase={API_BASE} />
+                <SuperchartTerminal apiBase={API_BASE} />
               ) : (
                 <Navigate to="/auth" replace />
               )
@@ -189,7 +188,7 @@ export const App: React.FC = () => {
             path="/tradingview/:id"
             element={
               session ? (
-                <CryptoIntelligenceHub apiBase={API_BASE} />
+                <SuperchartTerminal apiBase={API_BASE} />
               ) : (
                 <Navigate to="/auth" replace />
               )
@@ -242,12 +241,11 @@ export const App: React.FC = () => {
       </main>
 
       {/* Modern Platform Footer - Shown inside platform */}
-      {!hidePlatformShell && (
-        <footer className={`border-t px-6 py-6 text-xs transition-colors duration-200 select-none ${
-          isDark
-            ? 'border-white/[0.07] bg-[#07090D] text-gray-400'
-            : 'border-black/[0.08] bg-[#F3F4F6] text-gray-600 shadow-inner'
-        }`}>
+      {!hidePlatformShell && !isTerminalPage && (
+        <footer className={`border-t px-6 py-6 text-xs transition-colors duration-200 select-none ${isDark
+          ? 'border-white/[0.07] bg-[#07090D] text-gray-400'
+          : 'border-black/[0.08] bg-[#F3F4F6] text-gray-600 shadow-inner'
+          }`}>
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex flex-wrap items-center justify-center sm:justify-start space-x-3 sm:space-x-4">
               <span className={`font-semibold ${isDark ? 'text-gray-200' : 'text-gray-900'}`}>
