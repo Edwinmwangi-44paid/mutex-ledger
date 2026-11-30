@@ -36,6 +36,7 @@ interface TopToolbarProps {
   isLiveActive: boolean;
   gridlinesVisible: boolean;
   onToggleGridlines: () => void;
+  onExit?: () => void;
 }
 
 export const TopToolbar: React.FC<TopToolbarProps> = ({
@@ -58,6 +59,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
   isLiveActive,
   gridlinesVisible,
   onToggleGridlines,
+  onExit,
 }) => {
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -224,6 +226,21 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
           <span className={`w-1.5 h-1.5 rounded-full bg-[#089981] ${isLiveActive ? 'animate-ping' : ''}`} />
           <span className="text-[10px] font-mono text-[#089981] font-semibold">Live Feed</span>
         </div>
+
+        {/* Exit Superchart / Return to Intelligence Dashboard Button */}
+        {onExit && (
+          <>
+            <div className="h-4 w-[1px] bg-[#2A2E39] mx-1" />
+            <button
+              onClick={onExit}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#2A2E39]/80 hover:bg-[#F23645]/20 text-[#D1D4DC] hover:text-[#F23645] border border-transparent hover:border-[#F23645]/30 text-xs font-semibold transition-all cursor-pointer"
+              title="Exit Superchart Terminal"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Exit</span>
+            </button>
+          </>
+        )}
       </div>
 
       {/* SYMBOL SEARCH MODAL */}

@@ -6,6 +6,7 @@ import { LandingPage } from './components/LandingPage';
 import { UnifiedHome } from './components/home/UnifiedHome';
 import { MatchCenter } from './components/sports/MatchCenter';
 import { MatchDetailsPage } from './components/sports/MatchDetailsPage';
+import { CryptoIntelligenceHub } from './components/crypto/CryptoIntelligenceHub';
 import { SuperchartTerminal } from './components/tradingview/SuperchartTerminal';
 import { EntertainmentDiscovery } from './components/entertainment/EntertainmentDiscovery';
 import { AuthGateway } from './components/AuthGateway';
@@ -64,8 +65,8 @@ export const App: React.FC = () => {
   // Determine if on landing page or auth page or full-bleed terminal
   const isLandingPage = location.pathname === '/' && !session;
   const isAuthPage = location.pathname === '/auth';
-  const isTerminalPage = location.pathname.startsWith('/tradingview') || location.pathname.startsWith('/crypto');
-  const hidePlatformShell = isLandingPage || isAuthPage;
+  const isTerminalPage = location.pathname.startsWith('/tradingview/terminal');
+  const hidePlatformShell = isLandingPage || isAuthPage || isTerminalPage;
 
   return (
     <div className={`min-h-screen flex flex-col antialiased relative overflow-x-hidden micro-grid-bg font-sans transition-colors duration-200 ${isDark
@@ -178,7 +179,17 @@ export const App: React.FC = () => {
             path="/tradingview"
             element={
               session ? (
-                <SuperchartTerminal apiBase={API_BASE} />
+                <CryptoIntelligenceHub apiBase={API_BASE} />
+              ) : (
+                <Navigate to="/auth" replace />
+              )
+            }
+          />
+          <Route
+            path="/tradingview/terminal"
+            element={
+              session ? (
+                <SuperchartTerminal apiBase={API_BASE} onExit={() => navigate('/tradingview')} />
               ) : (
                 <Navigate to="/auth" replace />
               )
@@ -188,7 +199,7 @@ export const App: React.FC = () => {
             path="/tradingview/:id"
             element={
               session ? (
-                <SuperchartTerminal apiBase={API_BASE} />
+                <CryptoIntelligenceHub apiBase={API_BASE} />
               ) : (
                 <Navigate to="/auth" replace />
               )

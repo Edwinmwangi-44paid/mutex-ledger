@@ -17,7 +17,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { FinnhubClient, FinnhubTrade } from '../../services/finnhubClient';
-import { AdvancedTradingModal } from './AdvancedTradingModal';
+import { SuperchartTerminal } from '../tradingview/SuperchartTerminal';
 import { MarketAIChatModal } from './MarketAIChatModal';
 
 interface CryptoIntelligenceHubProps {
@@ -1017,13 +1017,14 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
       )}
 
       {/* Full Live GoCharting / TradingView Pro Terminal Modal */}
-      {selectedCoin && (
-        <AdvancedTradingModal
-          asset={selectedCoin}
-          isOpen={isTradingModalOpen}
-          onClose={() => setIsTradingModalOpen(false)}
-          apiBase={apiBase}
-        />
+      {isTradingModalOpen && selectedCoin && (
+        <div className="fixed inset-0 z-50 bg-[#131722] animate-fadeIn">
+          <SuperchartTerminal
+            apiBase={apiBase}
+            initialSymbol={selectedCoin.symbol || 'BTCUSD'}
+            onExit={() => setIsTradingModalOpen(false)}
+          />
+        </div>
       )}
 
       {/* Floating Bottom-Right AI Market Analyst Chat Widget */}

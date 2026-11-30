@@ -22,6 +22,7 @@ interface SuperchartTerminalProps {
 export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
   apiBase,
   initialSymbol = 'BTCUSD',
+  onExit,
 }) => {
   const [currentSymbol, setCurrentSymbol] = useState<string>(initialSymbol);
   const [timeframe, setTimeframe] = useState<TimeframeId>('1h');
@@ -289,6 +290,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
         isLiveActive={true}
         gridlinesVisible={gridlinesVisible}
         onToggleGridlines={() => setGridlinesVisible((prev) => !prev)}
+        onExit={onExit}
       />
 
       {/* 2. MAIN BODY (LEFT DRAWING BAR + CHART CANVAS + RIGHT WATCHLIST) */}

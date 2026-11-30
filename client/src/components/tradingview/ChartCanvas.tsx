@@ -258,25 +258,38 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       });
       resizeObserver.observe(container);
 
+      // Create initial main series
+      createMainSeries(chart, chartStyle);
+
       return () => {
         resizeObserver.disconnect();
-        chart.remove();
+        try {
+          chart.remove();
+        } catch (e) {
+          console.warn('Error removing chart:', e);
+        }
         chartRef.current = null;
+        mainSeriesRef.current = null;
+        volumeSeriesRef.current = null;
+        ema20SeriesRef.current = null;
+        sma50SeriesRef.current = null;
+        bbUpperSeriesRef.current = null;
+        bbLowerSeriesRef.current = null;
       };
     }, []);
 
-    // 2. TOGGLE OR RECREATE MAIN SERIES WHEN CHART STYLE CHANGES
-    useEffect(() => {
-      if (!chartRef.current) return;
-      const chart = chartRef.current;
-
-      // Remove existing main series
+    // Helper to create main series
+    const createMainSeries = (chart: IChartApi, style: ChartStyleType) => {
       if (mainSeriesRef.current) {
-        chart.removeSeries(mainSeriesRef.current);
+        try {
+          chart.removeSeries(mainSeriesRef.current);
+        } catch (e) {
+          console.warn('Error removing mainSeries:', e);
+        }
         mainSeriesRef.current = null;
       }
 
-      if (chartStyle === 'candles') {
+      if (style === 'candles') {
         const series = chart.addSeries(CandlestickSeries, {
           upColor: '#089981',
           downColor: '#F23645',
@@ -285,7 +298,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           wickDownColor: '#F23645',
         });
         mainSeriesRef.current = series;
-      } else if (chartStyle === 'hollow') {
+      } else if (style === 'hollow') {
         const series = chart.addSeries(CandlestickSeries, {
           upColor: 'transparent',
           downColor: '#F23645',
@@ -297,13 +310,13 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           wickDownColor: '#F23645',
         });
         mainSeriesRef.current = series;
-      } else if (chartStyle === 'line') {
+      } else if (style === 'line') {
         const series = chart.addSeries(LineSeries, {
           color: '#2962FF',
           lineWidth: 2,
         });
         mainSeriesRef.current = series;
-      } else if (chartStyle === 'area') {
+      } else if (style === 'area') {
         const series = chart.addSeries(AreaSeries, {
           topColor: 'rgba(41, 98, 255, 0.4)',
           bottomColor: 'rgba(41, 98, 255, 0.0)',
@@ -313,10 +326,20 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         mainSeriesRef.current = series;
       }
 
-      // Re-populate candles if available
       if (candles && candles.length > 0) {
         applyCandlesData(candles);
       }
+    };
+
+    // 2. TOGGLE OR RECREATE MAIN SERIES WHEN CHART STYLE CHANGES
+    const isFirstMountRef = useRef(true);
+    useEffect(() => {
+      if (isFirstMountRef.current) {
+        isFirstMountRef.current = false;
+        return;
+      }
+      if (!chartRef.current) return;
+      createMainSeries(chartRef.current, chartStyle);
     }, [chartStyle]);
 
     // 3. APPLY DATA & COMPUTE TECHNICAL INDICATORS
