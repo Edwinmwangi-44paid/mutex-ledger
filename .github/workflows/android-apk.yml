@@ -1,0 +1,75 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: client/package-lock.json
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Build web app
+        working-directory: client
+        env:
+          VITE_API_URL: https://mutex-ledger.onrender.com/api/v1
+        run: npm run build
+
+      - name: Sync Capacitor Android
+        working-directory: client
+        run: npx cap sync android
+
+      - name: Make Gradlew executable
+        working-directory: client/android
+        run: chmod +x gradlew
+
+      - name: Build Debug APK
+        working-directory: client/android
+        run: ./gradlew assembleDebug
+
+      - name: Rename APK
+        run: cp client/android/app/build/outputs/apk/debug/app-debug.apk pesaflip-android.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pesaflip-android-apk
+          path: pesaflip-android.apk
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: PesaFlip Android App (Latest)
+          body: |
+            Latest Android APK build for **PesaFlip — Intelligence, Sports & Media**.
+            Download `pesaflip-android.apk` below and install it on your Android device.
+          files: pesaflip-android.apk
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

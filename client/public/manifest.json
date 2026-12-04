@@ -1,0 +1,23 @@
+{
+  "name": "PesaFlip — Intelligence, Sports & Media",
+  "short_name": "PesaFlip",
+  "description": "Sports AI Predictions, Market Analytics & Media Discovery",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050608",
+  "theme_color": "#050608",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
