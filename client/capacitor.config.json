@@ -1,0 +1,11 @@
+{
+  "appId": "com.pesaflip.app",
+  "appName": "PesaFlip",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#050608"
+  }
+}
