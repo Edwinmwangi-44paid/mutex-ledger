@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import logging
 from typing import List, Optional
 from fastapi import APIRouter, Depends, Query, HTTPException, status
@@ -95,7 +95,7 @@ TEAM_RATINGS: dict[str, int] = {
     # Serie A
     "inter": 88, "intermilan": 88, "juventus": 85, "milan": 84, "acmilan": 84,
     "atalanta": 84, "napoli": 85, "roma": 81, "lazio": 80, "como": 72, "cagliari": 70,
-    # Ligue 1 & Others
+    # Ligue 1 & Others for this leagues  matches
     "psg": 90, "parissaintgermain": 90, "monaco": 82, "asmonaco": 82, "marseille": 80,
     "lyon": 79, "lille": 79, "gormahia": 68, "afcleopards": 66, "tusker": 65, "bandari": 64,
 }
@@ -194,12 +194,12 @@ async def get_fixtures(
                 elif "+" in k_raw:
                     k_dt = datetime.fromisoformat(k_raw)
                 else:
-                    k_dt = datetime.fromisoformat(k_raw).replace(tzinfo=datetime.timezone.utc)
+                    k_dt = datetime.fromisoformat(k_raw).replace(tzinfo=timezone.utc)
             except Exception:
                 try:
-                    k_dt = datetime.strptime(k_raw[:10], "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc)
+                    k_dt = datetime.strptime(k_raw[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
                 except Exception:
-                    k_dt = datetime.now(datetime.timezone.utc)
+                    k_dt = datetime.now(timezone.utc)
 
             m_status = item.get("status", "SCHEDULED")
 
