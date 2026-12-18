@@ -194,7 +194,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       const threshold = 14;
       for (let i = drawings.length - 1; i >= 0; i--) {
         const d = drawings[i];
-        const pts = d.points;
+        const pts = d.points?.map(resolvePoint);
         if (!pts || pts.length === 0) continue;
         if (d.tool === 'vertical_line' && Math.abs(x - pts[0].x) <= threshold) return d;
         if (d.tool === 'ray' && Math.abs(y - pts[0].y) <= threshold) return d;
@@ -1020,7 +1020,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
             )}
           </div>
 
-          {/* Active Indicator Hover Rows */}
+          {/* Active Indicator Hover Rows - this basically for rows on time */}
           {indicators.ema20.enabled && (
             <div className="flex items-center gap-1.5 text-[10px] text-[#787B86] pointer-events-auto group">
               <span style={{ color: indicators.ema20.color }} className="font-bold">
@@ -1151,7 +1151,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
                   onDrawingComplete({
                     id: `draw-${Date.now()}`,
                     tool: 'text',
-                    points: [toChartPoint(textInput.x, textInput.y)],
+                    points: [toChartPoint(textInput.x, textInput.y)],//this points to chart bases coordinates
                     completed: true,
                     text: textInput.value.trim(),
                   });
