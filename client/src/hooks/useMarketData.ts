@@ -230,7 +230,7 @@ export function useMarketData(symbol: string, interval: string) {
               return next;
             });
           } catch {
-            /* ignore malformed tick */
+            /* ignore malformed tick - this is just there to catch the error */
           }
         };
       } catch (err: any) {
@@ -250,12 +250,85 @@ export function useMarketData(symbol: string, interval: string) {
       }
       setWsStatus('CONNECTING');
       setError(null);
+
+      const resolutionMap: Record<string, string> = {
+        '1m': '1',
+        '5m': '5',
+        '15m': '15',
+        '1h': '60',
+        '4h': '240',
+        '1d': 'D',
+        '1D': 'D',
+        '1W': 'W',
+        '1w': 'W',
+      };
+      const resolution = resolutionMap[interval] || '60';
+      const isForexOrMetal =
+        upper.length === 6 &&
+        (upper.endsWith('USD') || upper.endsWith('JPY') || upper.endsWith('EUR') || upper.endsWith('GBP'));
+      const fhSymbol = isForexOrMetal ? `OANDA:${upper.slice(0, 3)}_${upper.slice(3)}` : upper;
+      const endpoint = isForexOrMetal ? 'forex/candle' : 'stock/candle';
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const secPerBar = resolution === 'D' ? 86400 : resolution === 'W' ? 604800 : Number(resolution) * 60;
+      const fromSec = nowSec - secPerBar * 500;
+
+      try {
+        const res = await fetch(
+          `https://finnhub.io/api/v1/${endpoint}?symbol=${encodeURIComponent(fhSymbol)}&resolution=${resolution}&from=${fromSec}&to=${nowSec}&token=${apiKey}`
+        );
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          if (data.s === 'ok' && Array.isArray(data.t)) {
+            const parsedCandles: CandlePoint[] = data.t.map((t: number, i: number) => ({
+              time: t,
+              open: data.o[i],
+              high: data.h[i],
+              low: data.l[i],
+              close: data.c[i],
+            }));
+            const parsedVolumes: VolumePoint[] = data.t.map((t: number, i: number) => ({
+              time: t,
+              value: data.v?.[i] || 0,
+              color: data.c[i] >= data.o[i] ? 'rgba(8, 153, 129, 0.5)' : 'rgba(242, 54, 69, 0.5)',
+            }));
+            setCandles(parsedCandles);
+            setVolumes(parsedVolumes);
+            setEma20(calculateEMA(parsedCandles, 20));
+          }
+        }
+      } catch {
+        /* ignore REST error and still connect WS */
+      }
+
       const ws = new WebSocket(`wss://ws.finnhub.io?token=${apiKey}`);
       wsRef.current = ws;
       ws.onopen = () => {
         if (!cancelled) {
           setWsStatus('OPEN');
-          ws.send(JSON.stringify({ type: 'subscribe', symbol: upper }));
+          ws.send(JSON.stringify({ type: 'subscribe', symbol: fhSymbol }));
+        }
+      };
+      ws.onmessage = (event) => {
+        if (cancelled) return;
+        try {
+          const msg = JSON.parse(event.data);
+          const trade = msg?.data?.[0];
+          if (!trade || typeof trade.p !== 'number') return;
+          const price = trade.p;
+          setCandles((prev) => {
+            if (prev.length === 0) return prev;
+            const next = [...prev];
+            const last = { ...next[next.length - 1] };
+            last.close = price;
+            last.high = Math.max(last.high, price);
+            last.low = Math.min(last.low, price);
+            next[next.length - 1] = last;
+            setEma20(calculateEMA(next, 20));
+            return next;
+          });
+        } catch {
+          /* ignore */
         }
       };
       ws.onclose = () => {
