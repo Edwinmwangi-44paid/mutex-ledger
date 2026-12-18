@@ -196,6 +196,12 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       drawingId: string;
       pointIndex: number;
     } | null>(null);
+    const [draggingDrawing, setDraggingDrawing] = useState<{
+      drawingId: string;
+      startX: number;
+      startY: number;
+      origPoints: Array<{ x: number; y: number }>;
+    } | null>(null);
 
     const findDrawingAtPoint = (x: number, y: number): DrawingItem | null => {
       const threshold = 14;
@@ -975,7 +981,17 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           }
         }
         const hit = findDrawingAtPoint(x, y);
-        setSelectedDrawingId(hit ? hit.id : null);
+        if (hit) {
+          setSelectedDrawingId(hit.id);
+          setDraggingDrawing({
+            drawingId: hit.id,
+            startX: x,
+            startY: y,
+            origPoints: hit.points.map(resolvePoint),
+          });
+        } else {
+          setSelectedDrawingId(null);
+        }
         return;
       }
 
@@ -1023,7 +1039,20 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         return;
       }
 
-      if (!isDrawing) return;
+      if (draggingDrawing && onUpdateDrawing) {
+        const target = drawings.find((d) => d.id === draggingDrawing.drawingId);
+        if (target) {
+          const dx = x - draggingDrawing.startX;
+          const dy = y - draggingDrawing.startY;
+          const nextPoints = draggingDrawing.origPoints.map((orig) =>
+            toChartPoint(orig.x + dx, orig.y + dy)
+          );
+          onUpdateDrawing({ ...target, points: nextPoints });
+        }
+        return;
+      }
+
+      if (!isDrawing) return;//this for all purpose drawing
 
       if (activeDrawingTool === 'brush') {
         setCurrentDrawingPoints((prev) => [...prev, toChartPoint(x, y)]);
@@ -1035,6 +1064,10 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     const handleCanvasMouseUp = () => {
       if (draggingHandle) {
         setDraggingHandle(null);
+        return;
+      }
+      if (draggingDrawing) {
+        setDraggingDrawing(null);
         return;
       }
       if (activeDrawingTool === 'brush' && isDrawing) {
