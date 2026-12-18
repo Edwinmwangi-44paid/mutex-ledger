@@ -1128,7 +1128,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
             {activeOHLC && (
               <>
                 <span>
-                  O <strong className="text-white">${activeOHLC.open.toFixed(2)}</strong>
+                  O <strong className="text-slate-900 dark:text-white">${activeOHLC.open.toFixed(2)}</strong>
                 </span>
                 <span>
                   H <strong className="text-[#089981]">${activeOHLC.high.toFixed(2)}</strong>
@@ -1137,7 +1137,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
                   L <strong className="text-[#F23645]">${activeOHLC.low.toFixed(2)}</strong>
                 </span>
                 <span>
-                  C <strong className="text-white">${activeOHLC.close.toFixed(2)}</strong>
+                  C <strong className="text-slate-900 dark:text-white">${activeOHLC.close.toFixed(2)}</strong>
                 </span>
                 <span
                   className={`font-bold ${(activeOHLC.change ?? 0) >= 0 ? 'text-[#089981]' : 'text-[#F23645]'
