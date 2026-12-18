@@ -174,7 +174,10 @@ export function useMarketData(symbol: string, interval: string) {
         setCandles(parsedCandles);
         setVolumes(parsedVolumes);
         setEma20(calculateEMA(parsedCandles, 20));
-        if (!binancePair) setWsStatus('OPEN');
+        if (!binancePair) {
+          setWsStatus('OPEN');
+          return;
+        }
 
         const ws = new WebSocket(
           `wss://stream.binance.com:9443/ws/${pair.toLowerCase()}@kline_${binanceInterval}`
@@ -276,7 +279,7 @@ export function useMarketData(symbol: string, interval: string) {
       const fromSec = nowSec - secPerBar * 500;
 
       try {
-        const res = await fetch(
+        const res = await fetch(// this api end point points directly to finhub via proxy server
           `https://finnhub.io/api/v1/${endpoint}?symbol=${encodeURIComponent(fhSymbol)}&resolution=${resolution}&from=${fromSec}&to=${nowSec}&token=${apiKey}`
         );
         if (res.ok && !cancelled) {
@@ -344,9 +347,10 @@ export function useMarketData(symbol: string, interval: string) {
     if (binancePair) {
       loadCrypto(binancePair);
     } else {
-      // Load historical bars from unified backend gateway for all non-crypto pairs too
       loadCrypto(upper);
-      loadFinnhub();
+      if (import.meta.env.VITE_FINNHUB_API_KEY) {
+        loadFinnhub();
+      }
     }
 
     return () => {
