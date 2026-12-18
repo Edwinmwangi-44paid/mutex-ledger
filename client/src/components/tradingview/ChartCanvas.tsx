@@ -15,6 +15,7 @@ import {
 } from 'lightweight-charts';
 import { Eye, EyeOff, Settings, X } from 'lucide-react';
 import { ChartStyleType, DrawingItem, DrawingToolId, IndicatorSettings, OHLCData, Point } from './types';
+import { useMarketData } from '../../hooks/useMarketData';
 
 export interface ChartCanvasHandle {
   getChartCanvas: () => HTMLCanvasElement | null;
@@ -77,6 +78,81 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     const [currentEmaVal, setCurrentEmaVal] = useState<number | null>(null);
     const [currentSmaVal, setCurrentSmaVal] = useState<number | null>(null);
 
+    const { candles: liveCandles, volumes: liveVolumes, ema20: liveEma20, loadMoreHistory } = useMarketData(symbol, timeframe);
+    const hasFitRef = useRef(false);
+
+    useEffect(() => {
+      hasFitRef.current = false;
+    }, [symbol, timeframe]);
+
+    useEffect(() => {
+      if (!chartRef.current || !mainSeriesRef.current || liveCandles.length === 0) return;
+
+      const formatted = liveCandles.map((c) => ({
+        time: c.time as Time,
+        open: c.open,
+        high: c.high,
+        low: c.low,
+        close: c.close,
+      }));
+
+      if (chartStyle === 'candles' || chartStyle === 'hollow') {
+        (mainSeriesRef.current as ISeriesApi<'Candlestick'>).setData(formatted);
+      } else {
+        (mainSeriesRef.current as ISeriesApi<'Line' | 'Area'>).setData(
+          formatted.map((c) => ({ time: c.time, value: c.close }))
+        );
+      }
+
+      if (volumeSeriesRef.current) {
+        volumeSeriesRef.current.setData(
+          liveVolumes.map((v) => ({ time: v.time as Time, value: v.value, color: v.color }))
+        );
+      }
+
+      if (ema20SeriesRef.current) {
+        ema20SeriesRef.current.setData(
+          liveEma20.map((e) => ({ time: e.time as Time, value: e.value }))
+        );
+      }
+
+      const last = liveCandles[liveCandles.length - 1];
+      if (last) {
+        const change = last.close - last.open;
+        const changePct = last.open > 0 ? (change / last.open) * 100 : 0;
+        setLatestOHLC({
+          open: last.open,
+          high: last.high,
+          low: last.low,
+          close: last.close,
+          change,
+          changePct,
+        });
+      }
+      if (liveEma20.length > 0) {
+        setCurrentEmaVal(liveEma20[liveEma20.length - 1].value);
+      }
+
+      if (!hasFitRef.current) {
+        chartRef.current.timeScale().fitContent();
+        hasFitRef.current = true;
+      }
+    }, [liveCandles, liveVolumes, liveEma20, chartStyle]);
+
+    useEffect(() => {
+      const chart = chartRef.current;
+      if (!chart) return;
+      const handler = (range: { from: number; to: number } | null) => {
+        if (range && range.from < 10) {
+          loadMoreHistory();
+        }
+      };
+      chart.timeScale().subscribeVisibleLogicalRangeChange(handler);
+      return () => {
+        chart.timeScale().unsubscribeVisibleLogicalRangeChange(handler);
+      };
+    }, [loadMoreHistory]);
+
     // In-progress drawing state for the app neccessary drawing
     const [isDrawing, setIsDrawing] = useState<boolean>(false);
     const [currentDrawingPoints, setCurrentDrawingPoints] = useState<Point[]>([]);
@@ -123,8 +199,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           attributionLogo: false, // CRITICAL: COMPLETELY REMOVES BOTTOM-LEFT "TV" LOGO - meant for tv logos and basiccaly all the attribute behind that
         },
         grid: {
-          vertLines: { color: gridlinesVisible ? (document.documentElement.classList.contains('dark') ? '#2A2E39' : '#E2E8F0') : 'transparent' },
-          horzLines: { color: gridlinesVisible ? (document.documentElement.classList.contains('dark') ? '#2A2E39' : '#E2E8F0') : 'transparent' },
+          vertLines: { color: 'transparent' },
+          horzLines: { color: 'transparent' },
         },
         crosshair: {
           mode: 1, // Magnet crosshair
@@ -168,8 +244,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
             textColor: dark ? '#787B86' : '#475569',
           },
           grid: {
-            vertLines: { color: gridlinesVisible ? (dark ? '#2A2E39' : '#E2E8F0') : 'transparent' },
-            horzLines: { color: gridlinesVisible ? (dark ? '#2A2E39' : '#E2E8F0') : 'transparent' },
+            vertLines: { color: 'transparent' },
+            horzLines: { color: 'transparent' },
           },
           crosshair: {
             vertLine: { labelBackgroundColor: dark ? '#2A2E39' : '#334155' },
