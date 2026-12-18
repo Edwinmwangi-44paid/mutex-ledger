@@ -43,6 +43,70 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
   onToggleCollapse,
 }) => {
   const [activeTab, setActiveTab] = useState<'watchlist' | 'alerts' | 'objects' | 'data'>('watchlist');
+  const [orderSide, setOrderSide] = useState<'BUY' | 'SELL' | null>(null);
+  const [orderQty, setOrderQty] = useState<string>('1');
+  const [orderToast, setOrderToast] = useState<string | null>(null);
+  const [alerts, setAlerts] = useState<Array<{ id: string; symbol: string; target: number; direction: 'above' | 'below' }>>(() => {
+    try {
+      const saved = localStorage.getItem('pesaflip_tv_alerts');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [alertTarget, setAlertTarget] = useState<string>('');
+  const [showAlertForm, setShowAlertForm] = useState(false);
+
+  const handlePlaceOrder = () => {
+    if (!orderSide || !selectedAssetDetails) return;
+    const qty = parseFloat(orderQty);
+    if (!qty || qty <= 0) return;
+    const total = (qty * selectedAssetDetails.last).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    const existing = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('pesaflip_tv_orders') || '[]');
+      } catch {
+        return [];
+      }
+    })();
+    existing.unshift({
+      id: Date.now().toString(),
+      symbol: currentSymbol,
+      side: orderSide,
+      qty,
+      price: selectedAssetDetails.last,
+      createdAt: new Date().toISOString(),
+    });
+    localStorage.setItem('pesaflip_tv_orders', JSON.stringify(existing.slice(0, 50)));
+    setOrderToast(`${orderSide} ${qty} ${currentSymbol} @ $${selectedAssetDetails.last.toLocaleString()} ($${total})`);
+    setOrderSide(null);
+    setTimeout(() => setOrderToast(null), 3500);
+  };
+
+  const handleAddAlert = () => {
+    const target = parseFloat(alertTarget);
+    if (!target || target <= 0) return;
+    const currentPrice = selectedAssetDetails?.last || target;
+    const next = [
+      {
+        id: Date.now().toString(),
+        symbol: currentSymbol,
+        target,
+        direction: (target >= currentPrice ? 'above' : 'below') as 'above' | 'below',
+      },
+      ...alerts,
+    ];
+    setAlerts(next);
+    localStorage.setItem('pesaflip_tv_alerts', JSON.stringify(next));
+    setShowAlertForm(false);
+    setAlertTarget('');
+  };
+
+  const handleDeleteAlert = (id: string) => {
+    const next = alerts.filter((a) => a.id !== id);
+    setAlerts(next);
+    localStorage.setItem('pesaflip_tv_alerts', JSON.stringify(next));
+  };
   const [addTickerInput, setAddTickerInput] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
 
@@ -154,26 +218,125 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
                   </div>
 
                   {/* Paper Trade / Buy Sell Buttons */}
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-[#2A2E39]">
-                    <button className="py-1.5 rounded bg-[#089981] hover:bg-[#07806C] text-white font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-sm">
-                      Buy
-                    </button>
-                    <button className="py-1.5 rounded bg-[#F23645] hover:bg-[#D42B39] text-white font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-sm">
-                      Sell
-                    </button>
-                  </div>
+                  {orderToast && (
+                    <div className="px-2 py-1 rounded bg-[#089981]/15 border border-[#089981]/30 text-[#089981] text-[10px] font-mono truncate">
+                      {orderToast}
+                    </div>
+                  )}
+                  {orderSide ? (
+                    <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-[#2A2E39]">
+                      <div className="flex items-center justify-between text-[10px] font-mono">
+                        <span className={orderSide === 'BUY' ? 'text-[#089981] font-bold' : 'text-[#F23645] font-bold'}>
+                          {orderSide} {currentSymbol}
+                        </span>
+                        <button onClick={() => setOrderSide(null)} className="text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+                          Cancel
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          min="0.01"
+                          step="any"
+                          value={orderQty}
+                          onChange={(e) => setOrderQty(e.target.value)}
+                          placeholder="Qty"
+                          className="w-20 px-2 py-1 rounded text-xs font-mono bg-slate-100 dark:bg-[#1E222D] border border-slate-200 dark:border-[#2A2E39] text-slate-900 dark:text-white outline-none"
+                        />
+                        <button
+                          onClick={handlePlaceOrder}
+                          className={`flex-1 py-1 rounded text-white font-bold text-xs cursor-pointer ${
+                            orderSide === 'BUY' ? 'bg-[#089981] hover:bg-[#07806C]' : 'bg-[#F23645] hover:bg-[#D42B39]'
+                          }`}
+                        >
+                          Confirm {orderSide}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-[#2A2E39]">
+                      <button
+                        onClick={() => setOrderSide('BUY')}
+                        className="py-1.5 rounded bg-[#089981] hover:bg-[#07806C] text-white font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-sm"
+                      >
+                        Buy
+                      </button>
+                      <button
+                        onClick={() => setOrderSide('SELL')}
+                        className="py-1.5 rounded bg-[#F23645] hover:bg-[#D42B39] text-white font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1 shadow-sm"
+                      >
+                        Sell
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </>
           ) : activeTab === 'alerts' ? (
-            <div className="p-4 space-y-3">
+            <div className="p-4 space-y-3 overflow-y-auto flex-1">
               <span className="font-bold text-slate-900 dark:text-white text-sm">Active Price Alerts</span>
               <p className="text-slate-500 dark:text-[#787B86] text-xs leading-relaxed">
                 Set price triggers for {currentSymbol}. When market price crosses target, instant notification is dispatched.
               </p>
-              <button className="w-full py-2 bg-[#2962FF] text-white font-bold rounded text-xs cursor-pointer">
-                Create Alert on {currentSymbol}
-              </button>
+              {showAlertForm ? (
+                <div className="space-y-2 p-2.5 rounded bg-slate-100 dark:bg-[#1E222D] border border-slate-200 dark:border-[#2A2E39]">
+                  <input
+                    type="number"
+                    step="any"
+                    value={alertTarget}
+                    onChange={(e) => setAlertTarget(e.target.value)}
+                    placeholder={`Target price (${selectedAssetDetails?.last ?? ''})`}
+                    className="w-full px-2 py-1.5 rounded text-xs font-mono bg-white dark:bg-[#131722] border border-slate-200 dark:border-[#2A2E39] text-slate-900 dark:text-white outline-none"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleAddAlert}
+                      className="flex-1 py-1.5 bg-[#2962FF] text-white font-bold rounded text-xs cursor-pointer"
+                    >
+                      Save Alert
+                    </button>
+                    <button
+                      onClick={() => setShowAlertForm(false)}
+                      className="px-2.5 py-1.5 rounded text-xs text-slate-600 dark:text-[#787B86] hover:bg-slate-200 dark:hover:bg-[#2A2E39] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  onClick={() => {
+                    setAlertTarget(selectedAssetDetails ? String(selectedAssetDetails.last) : '');
+                    setShowAlertForm(true);
+                  }}
+                  className="w-full py-2 bg-[#2962FF] hover:bg-[#1E53E5] text-white font-bold rounded text-xs cursor-pointer transition-colors"
+                >
+                  Create Alert on {currentSymbol}
+                </button>
+              )}
+              {alerts.length > 0 && (
+                <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-[#2A2E39]">
+                  {alerts.map((a) => (
+                    <div
+                      key={a.id}
+                      className="flex items-center justify-between px-2.5 py-1.5 rounded bg-slate-100 dark:bg-[#1E222D] text-xs font-mono"
+                    >
+                      <div>
+                        <span className="font-bold text-slate-900 dark:text-white">{a.symbol}</span>{' '}
+                        <span className="text-slate-500 dark:text-[#787B86]">{a.direction}</span>{' '}
+                        <span className="text-[#2962FF] font-semibold">${a.target.toLocaleString()}</span>
+                      </div>
+                      <button
+                        onClick={() => handleDeleteAlert(a.id)}
+                        className="text-slate-400 hover:text-[#F23645] cursor-pointer"
+                        title="Delete alert"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ) : activeTab === 'objects' ? (
             <div className="p-4 space-y-3">
