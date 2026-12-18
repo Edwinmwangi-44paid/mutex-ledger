@@ -11,6 +11,8 @@ import {
   Camera,
   Maximize2,
   Minimize2,
+  Sun,
+  Moon,
   Check,
   X,
 } from 'lucide-react';
@@ -193,6 +195,20 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
         </button>
 
         <div className="h-4 w-[1px] bg-slate-100 dark:bg-[#2A2E39] mx-1" />
+
+        {/* Theme Toggle */}
+        <button
+          onClick={() => {
+            const nextDark = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', nextDark);
+            localStorage.setItem('pesaflip_theme', nextDark ? 'dark' : 'light');
+          }}
+          className="p-1.5 rounded text-slate-800 dark:text-[#D1D4DC] hover:bg-slate-100 dark:hover:bg-[#2A2E39] transition-colors cursor-pointer"
+          title="Toggle Light/Dark Theme"
+        >
+          <Sun className="w-3.5 h-3.5 hidden dark:block" />
+          <Moon className="w-3.5 h-3.5 block dark:hidden" />
+        </button>
 
         {/* Settings button */}
         <button

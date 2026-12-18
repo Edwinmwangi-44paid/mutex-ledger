@@ -160,6 +160,32 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
 
       chartRef.current = chart;
 
+      const themeObserver = new MutationObserver(() => {
+        const dark = document.documentElement.classList.contains('dark');
+        chart.applyOptions({
+          layout: {
+            background: { type: ColorType.Solid, color: dark ? '#131722' : '#FFFFFF' },
+            textColor: dark ? '#787B86' : '#475569',
+          },
+          grid: {
+            vertLines: { color: gridlinesVisible ? (dark ? '#2A2E39' : '#E2E8F0') : 'transparent' },
+            horzLines: { color: gridlinesVisible ? (dark ? '#2A2E39' : '#E2E8F0') : 'transparent' },
+          },
+          crosshair: {
+            vertLine: { labelBackgroundColor: dark ? '#2A2E39' : '#334155' },
+            horzLine: { labelBackgroundColor: dark ? '#2A2E39' : '#334155' },
+          },
+          rightPriceScale: {
+            borderColor: dark ? '#2A2E39' : '#E2E8F0',
+            textColor: dark ? '#94A3B8' : '#475569',
+          },
+          timeScale: {
+            borderColor: dark ? '#2A2E39' : '#E2E8F0',
+          },
+        });
+      });
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
       // Volume Histogram on bottom 20%
       const volumeSeries = chart.addSeries(HistogramSeries, {
         priceFormat: { type: 'volume' },

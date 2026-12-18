@@ -90,14 +90,14 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
                         key={item.symbol}
                         onClick={() => onSelectSymbol(item.symbol)}
                         className={`grid grid-cols-12 px-3 py-2 items-center cursor-pointer transition-colors text-xs font-mono tabular-nums ${
-                          isSelected ? 'bg-slate-100 dark:bg-[#2A2E39] text-white font-bold' : 'hover:bg-slate-50 dark:bg-[#1E222D]'
+                          isSelected ? 'bg-slate-200 dark:bg-[#2A2E39] text-slate-900 dark:text-white font-bold' : 'hover:bg-slate-100 dark:hover:bg-[#1E222D]'
                         }`}
                       >
                         <div className="col-span-5 truncate flex flex-col">
-                          <span className="text-white font-bold">{item.symbol}</span>
+                          <span className="text-slate-900 dark:text-white font-bold">{item.symbol}</span>
                           <span className="text-[10px] text-slate-500 dark:text-[#787B86] truncate font-sans">{item.name}</span>
                         </div>
-                        <div className="col-span-4 text-right text-white">
+                        <div className="col-span-4 text-right text-slate-900 dark:text-white">
                           ${item.last.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
                         </div>
                         <div
@@ -167,7 +167,7 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
             </>
           ) : activeTab === 'alerts' ? (
             <div className="p-4 space-y-3">
-              <span className="font-bold text-white text-sm">Active Price Alerts</span>
+              <span className="font-bold text-slate-900 dark:text-white text-sm">Active Price Alerts</span>
               <p className="text-slate-500 dark:text-[#787B86] text-xs leading-relaxed">
                 Set price triggers for {currentSymbol}. When market price crosses target, instant notification is dispatched.
               </p>
@@ -177,7 +177,7 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
             </div>
           ) : activeTab === 'objects' ? (
             <div className="p-4 space-y-3">
-              <span className="font-bold text-white text-sm">Object Tree</span>
+              <span className="font-bold text-slate-900 dark:text-white text-sm">Object Tree</span>
               <p className="text-slate-500 dark:text-[#787B86] text-xs">
                 Inspect and organize active series, drawings, indicators, and annotations on canvas.
               </p>
