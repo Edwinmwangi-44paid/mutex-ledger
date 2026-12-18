@@ -120,6 +120,27 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({// reac watch pro
   const [symbolCategory, setSymbolCategory] = useState<'All' | 'Crypto' | 'Forex' | 'Stocks' | 'Commodities' | 'Indices'>('All');
   const [finnhubResults, setFinnhubResults] = useState<Array<{ symbol: string; name: string; type: string; exchange: string }>>([]);
   const [isSearchingFinnhub, setIsSearchingFinnhub] = useState(false);
+  const [allBinancePairs, setAllBinancePairs] = useState<Array<{ symbol: string; name: string; type: string; exchange: string }>>([]);
+
+  useEffect(() => {
+    if (!showAddModal || allBinancePairs.length > 0) return;
+    fetch('https://api.binance.com/api/v3/ticker/24hr')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: any[]) => {
+        const usdtPairs = data
+          .filter((d) => typeof d.symbol === 'string' && d.symbol.endsWith('USDT'))
+          .sort((a, b) => parseFloat(b.quoteVolume || '0') - parseFloat(a.quoteVolume || '0'))
+          .slice(0, 200)
+          .map((d) => ({
+            symbol: d.symbol,
+            name: `${d.symbol.replace('USDT', '')} / TetherUS`,
+            type: 'Crypto',
+            exchange: 'BINANCE',
+          }));
+        setAllBinancePairs(usdtPairs);
+      })
+      .catch(() => {});
+  }, [showAddModal, allBinancePairs.length]);
 
   useEffect(() => {
     const q = addTickerInput.trim();
@@ -545,6 +566,7 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({// reac watch pro
                 { symbol: 'NVDA', name: 'NVIDIA Corporation', type: 'Stocks', exchange: 'NASDAQ' },
                 { symbol: 'TSLA', name: 'Tesla Inc.', type: 'Stocks', exchange: 'NASDAQ' },
                 { symbol: 'MSFT', name: 'Microsoft Corporation', type: 'Stocks', exchange: 'NASDAQ' },
+                ...allBinancePairs,
               ]
                 .filter((item) => symbolCategory === 'All' || item.type === symbolCategory)
                 .filter(
