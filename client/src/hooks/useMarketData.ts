@@ -344,6 +344,8 @@ export function useMarketData(symbol: string, interval: string) {
     if (binancePair) {
       loadCrypto(binancePair);
     } else {
+      // Load historical bars from unified backend gateway for all non-crypto pairs too
+      loadCrypto(upper);
       loadFinnhub();
     }
 
