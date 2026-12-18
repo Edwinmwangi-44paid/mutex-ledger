@@ -216,8 +216,14 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           attributionLogo: false, // CRITICAL: COMPLETELY REMOVES BOTTOM-LEFT "TV" LOGO - meant for tv logos and basiccaly all the attribute behind that
         },
         grid: {
-          vertLines: { color: 'transparent' },
-          horzLines: { color: 'transparent' },
+          vertLines: {
+            color: document.documentElement.classList.contains('dark') ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 23, 42, 0.06)',
+            style: 1,
+          },
+          horzLines: {
+            color: document.documentElement.classList.contains('dark') ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 23, 42, 0.06)',
+            style: 1,
+          },
         },
         crosshair: {
           mode: 1, // Magnet crosshair
@@ -261,8 +267,14 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
             textColor: dark ? '#787B86' : '#475569',
           },
           grid: {
-            vertLines: { color: 'transparent' },
-            horzLines: { color: 'transparent' },
+            vertLines: {
+              color: dark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 23, 42, 0.06)',
+              style: 1,
+            },
+            horzLines: {
+              color: dark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 23, 42, 0.06)',
+              style: 1,
+            },
           },
           crosshair: {
             vertLine: { labelBackgroundColor: dark ? '#2A2E39' : '#334155' },
