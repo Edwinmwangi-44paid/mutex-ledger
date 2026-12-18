@@ -14,6 +14,9 @@ import {
   Eye,
   EyeOff,
   Trash2,
+  Square,
+  ArrowUpRight,
+  SeparatorVertical,
 } from 'lucide-react';
 import { DrawingToolId } from './types';
 
@@ -46,6 +49,9 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
     { id: 'cursor', icon: MousePointer2, title: 'Crosshair / Pointer (V)' },
     { id: 'trendline', icon: TrendingUp, title: 'Trend Line (T)' },
     { id: 'ray', icon: Minus, title: 'Horizontal Ray (H)' },
+    { id: 'vertical_line', icon: SeparatorVertical, title: 'Vertical Line' },
+    { id: 'rectangle', icon: Square, title: 'Supply / Demand Zone' },
+    { id: 'arrow', icon: ArrowUpRight, title: 'Arrow Annotation' },
     { id: 'fibonacci', icon: Sliders, title: 'Fibonacci Retracement (F)' },
     { id: 'brush', icon: Paintbrush, title: 'Brush Freehand Annotation (B)' },
     { id: 'text', icon: Type, title: 'Text Note (N)' },
@@ -67,13 +73,13 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
               onClick={() => onSelectTool(t.id)}
               className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer relative group ${isActive
                   ? 'bg-[#2962FF] text-white shadow-sm'
-                  : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
+                  : 'hover:bg-slate-100 dark:hover:bg-[#2A2E39] hover:text-slate-900 dark:hover:text-[#D1D4DC]'
                 }`}
               title={t.title}
             >
               <Icon className="w-4 h-4" />
               {/* Tooltip on right */}
-              <div className="absolute left-full ml-2 px-2 py-1 bg-slate-50 dark:bg-[#1E222D] text-white text-[10px] rounded shadow-lg whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50 border border-slate-200 dark:border-[#2A2E39]">
+              <div className="absolute left-full ml-2 px-2 py-1 bg-slate-900 dark:bg-[#1E222D] text-white text-[10px] rounded shadow-lg whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50 border border-slate-700 dark:border-[#2A2E39]">
                 {t.title}
               </div>
             </button>

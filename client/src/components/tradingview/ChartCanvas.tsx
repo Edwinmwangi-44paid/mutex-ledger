@@ -689,6 +689,40 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         ctx.moveTo(pts[0].x, pts[0].y);
         ctx.lineTo(pts[1].x, pts[1].y);
         ctx.stroke();
+      } else if (item.tool === 'vertical_line' && pts.length >= 1) {
+        ctx.strokeStyle = '#2962FF';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, 0);
+        ctx.lineTo(pts[0].x, ctx.canvas.height);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (item.tool === 'rectangle' && pts.length >= 2) {
+        const x = Math.min(pts[0].x, pts[1].x);
+        const y = Math.min(pts[0].y, pts[1].y);
+        const w = Math.abs(pts[1].x - pts[0].x);
+        const h = Math.abs(pts[1].y - pts[0].y);
+        ctx.fillStyle = 'rgba(41, 98, 255, 0.12)';
+        ctx.strokeStyle = '#2962FF';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+      } else if (item.tool === 'arrow' && pts.length >= 2) {
+        const [p1, p2] = pts;
+        const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        const headLen = 10;
+        ctx.strokeStyle = '#F59E0B';
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(p2.x - headLen * Math.cos(angle - Math.PI / 6), p2.y - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(p2.x - headLen * Math.cos(angle + Math.PI / 6), p2.y - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
 
         // Draw anchor handle circles
         [pts[0], pts[1]].forEach((p) => {
