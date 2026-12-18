@@ -10,6 +10,8 @@ import {
   X,
   Sparkles,
   Trash2,
+  Search,
+  Check,
 } from 'lucide-react';
 import { DrawingItem } from './types';
 
@@ -115,6 +117,7 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({// reac watch pro
   };
   const [addTickerInput, setAddTickerInput] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [symbolCategory, setSymbolCategory] = useState<'All' | 'Crypto' | 'Forex' | 'Stocks' | 'Commodities' | 'Indices'>('All');
 
   const tabs: Array<{ id: 'watchlist' | 'alerts' | 'objects' | 'data'; icon: React.FC<{ className?: string }>; title: string }> = [
     { id: 'watchlist', icon: Bookmark, title: 'Watchlist, details and news' },
@@ -437,36 +440,141 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({// reac watch pro
         </button>
       </div>
 
-      {/* ADD TICKER MODAL */}
+      {/* TRADINGVIEW-STYLE SYMBOL SEARCH MODAL */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-xs bg-slate-50 dark:bg-[#1E222D] border border-slate-200 dark:border-[#2A2E39] rounded-lg p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-white">Add to Watchlist</h4>
-              <button onClick={() => setShowAddModal(false)} className="text-slate-500 dark:text-[#787B86] hover:text-white">
+        <div
+          onClick={() => setShowAddModal(false)}
+          className="fixed inset-0 z-[150] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl bg-white dark:bg-[#1E222D] border border-slate-200 dark:border-[#2A2E39] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+          >
+            {/* Search Input Header */}
+            <div className="px-4 py-3 border-b border-slate-200 dark:border-[#2A2E39] flex items-center gap-3">
+              <Search className="w-4 h-4 text-slate-400 shrink-0" />
+              <input
+                type="text"
+                value={addTickerInput}
+                onChange={(e) => setAddTickerInput(e.target.value.toUpperCase())}
+                placeholder="Search symbol, pair, or company (e.g. WLDUSDT, XRPUSD, EURUSD, AAPL)..."
+                className="flex-1 bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none font-medium"
+                autoFocus
+              />
+              <button
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#2A2E39] cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <input
-              type="text"
-              value={addTickerInput}
-              onChange={(e) => setAddTickerInput(e.target.value.toUpperCase())}
-              placeholder="e.g. SOLUSDT, NVDA, TSLA"
-              className="w-full px-3 py-2 bg-white dark:bg-[#131722] border border-slate-200 dark:border-[#2A2E39] rounded text-white text-xs font-mono focus:border-[#2962FF] outline-none"
-              autoFocus
-            />
-            <button
-              onClick={() => {
-                if (addTickerInput.trim()) {
-                  onAddToWatchlist(addTickerInput.trim());
-                  setAddTickerInput('');
-                  setShowAddModal(false);
-                }
-              }}
-              className="w-full py-2 bg-[#2962FF] hover:bg-[#1E4BD8] text-white font-bold text-xs rounded transition-colors"
-            >
-              Add Symbol
-            </button>
+
+            {/* Category Filter Pills */}
+            <div className="px-4 py-2.5 border-b border-slate-100 dark:border-[#2A2E39] flex items-center gap-1.5 overflow-x-auto">
+              {(['All', 'Crypto', 'Forex', 'Stocks', 'Commodities', 'Indices'] as const).map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSymbolCategory(cat)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+                    symbolCategory === cat
+                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                      : 'bg-slate-100 dark:bg-[#131722] text-slate-600 dark:text-[#787B86] hover:bg-slate-200 dark:hover:bg-[#2A2E39]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Symbol Results List */}
+            <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-[#2A2E39]/50 flex-1">
+              {[
+                { symbol: 'BTCUSD', name: 'Bitcoin / US Dollar', type: 'Crypto', exchange: 'BINANCE' },
+                { symbol: 'ETHUSD', name: 'Ethereum / US Dollar', type: 'Crypto', exchange: 'BINANCE' },
+                { symbol: 'SOLUSD', name: 'Solana / US Dollar', type: 'Crypto', exchange: 'BINANCE' },
+                { symbol: 'WLDUSDT', name: 'WLD / TetherUS', type: 'Crypto', exchange: 'BINANCE' },
+                { symbol: 'XRPUSD', name: 'Ripple / US Dollar', type: 'Crypto', exchange: 'BINANCE' },
+                { symbol: 'BNBUSD', name: 'BNB / US Dollar', type: 'Crypto', exchange: 'BINANCE' },
+                { symbol: 'DOGEUSD', name: 'Dogecoin / US Dollar', type: 'Crypto', exchange: 'BINANCE' },
+                { symbol: 'ADAUSD', name: 'Cardano / US Dollar', type: 'Crypto', exchange: 'BINANCE' },
+                { symbol: 'AVAXUSD', name: 'Avalanche / US Dollar', type: 'Crypto', exchange: 'BINANCE' },
+                { symbol: 'LINKUSDT', name: 'Chainlink / TetherUS', type: 'Crypto', exchange: 'BINANCE' },
+                { symbol: 'EURUSD', name: 'Euro / US Dollar', type: 'Forex', exchange: 'OANDA' },
+                { symbol: 'GBPUSD', name: 'British Pound / US Dollar', type: 'Forex', exchange: 'OANDA' },
+                { symbol: 'USDJPY', name: 'US Dollar / Japanese Yen', type: 'Forex', exchange: 'FX' },
+                { symbol: 'AUDUSD', name: 'Australian Dollar / US Dollar', type: 'Forex', exchange: 'OANDA' },
+                { symbol: 'XAUUSD', name: 'Gold Bullion / US Dollar', type: 'Commodities', exchange: 'OANDA' },
+                { symbol: 'US30', name: 'US30 Index (Cash)', type: 'Indices', exchange: 'BLACKBULL' },
+                { symbol: 'AAPL', name: 'Apple Inc.', type: 'Stocks', exchange: 'NASDAQ' },
+                { symbol: 'NVDA', name: 'NVIDIA Corporation', type: 'Stocks', exchange: 'NASDAQ' },
+                { symbol: 'TSLA', name: 'Tesla Inc.', type: 'Stocks', exchange: 'NASDAQ' },
+                { symbol: 'MSFT', name: 'Microsoft Corporation', type: 'Stocks', exchange: 'NASDAQ' },
+              ]
+                .filter((item) => symbolCategory === 'All' || item.type === symbolCategory)
+                .filter(
+                  (item) =>
+                    !addTickerInput.trim() ||
+                    item.symbol.includes(addTickerInput.trim()) ||
+                    item.name.toUpperCase().includes(addTickerInput.trim())
+                )
+                .map((item) => {
+                  const alreadyAdded = watchlist.some((w) => w.symbol === item.symbol);
+                  return (
+                    <div
+                      key={item.symbol}
+                      onClick={() => {
+                        if (!alreadyAdded) onAddToWatchlist(item.symbol);
+                        onSelectSymbol(item.symbol);
+                        setAddTickerInput('');
+                        setShowAddModal(false);
+                      }}
+                      className="px-4 py-2.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-[#131722] cursor-pointer transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#2A2E39] flex items-center justify-center text-[10px] font-bold text-slate-700 dark:text-white shrink-0">
+                          {item.symbol.slice(0, 3)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-slate-900 dark:text-white">{item.symbol}</div>
+                          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#787B86] truncate">
+                            <span>{item.name}</span>
+                            <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-[#2A2E39] text-[9px] uppercase font-mono">
+                              {item.type}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="text-[11px] font-mono text-slate-400 dark:text-[#787B86]">
+                          {item.exchange}
+                        </span>
+                        {alreadyAdded ? (
+                          <Check className="w-4 h-4 text-[#089981]" />
+                        ) : (
+                          <Plus className="w-4 h-4 text-slate-500 dark:text-[#787B86]" />
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+
+              {addTickerInput.trim() && (
+                <div
+                  onClick={() => {
+                    onAddToWatchlist(addTickerInput.trim());
+                    onSelectSymbol(addTickerInput.trim());
+                    setAddTickerInput('');
+                    setShowAddModal(false);
+                  }}
+                  className="px-4 py-3 flex items-center justify-between bg-[#2962FF]/5 hover:bg-[#2962FF]/10 cursor-pointer"
+                >
+                  <span className="text-xs font-semibold text-[#2962FF]">
+                    Add &amp; open custom symbol &ldquo;{addTickerInput.trim()}&rdquo;
+                  </span>
+                  <Plus className="w-4 h-4 text-[#2962FF]" />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
