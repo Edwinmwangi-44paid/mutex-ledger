@@ -27,7 +27,7 @@ export const App: React.FC = () => {
   const [isDark, setIsDark] = useState<boolean>(() => {
     const saved = localStorage.getItem('pesaflip_theme');
     if (saved) return saved === 'dark';
-    return true; // Default to signature Micro1 dark mode
+    return false; // Default to white/light mode
   });
 
   useEffect(() => {

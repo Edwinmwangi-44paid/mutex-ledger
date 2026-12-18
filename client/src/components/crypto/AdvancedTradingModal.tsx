@@ -53,6 +53,39 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
   const [hoveredData, setHoveredData] = useState<any>(null);
   const [lastLivePrice, setLastLivePrice] = useState<number>(asset?.price || 0);
 
+  const [isDark, setIsDark] = useState<boolean>(() =>
+    document.documentElement.classList.contains('dark')
+  );
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!chartRef.current) return;
+    chartRef.current.applyOptions({
+      layout: {
+        background: { type: ColorType.Solid, color: isDark ? '#090A0E' : '#FFFFFF' },
+        textColor: isDark ? '#848E9C' : '#475569',
+      },
+      grid: {
+        vertLines: { color: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 23, 42, 0.06)' },
+        horzLines: { color: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 23, 42, 0.06)' },
+      },
+      rightPriceScale: {
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.1)',
+        textColor: isDark ? '#94A3B8' : '#475569',
+      },
+      timeScale: {
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.1)',
+      },
+    });
+  }, [isDark]);
+
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Timeframe presets like GoCharting / TradingView
@@ -100,37 +133,37 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
       width: container.clientWidth,
       height: container.clientHeight,
       layout: {
-        background: { type: ColorType.Solid, color: '#090A0E' },
-        textColor: '#848E9C',
+        background: { type: ColorType.Solid, color: isDark ? '#090A0E' : '#FFFFFF' },
+        textColor: isDark ? '#848E9C' : '#475569',
         fontSize: 11,
         fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
       },
       grid: {
-        vertLines: { color: 'rgba(255, 255, 255, 0.04)' },
-        horzLines: { color: 'rgba(255, 255, 255, 0.04)' },
+        vertLines: { color: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 23, 42, 0.06)' },
+        horzLines: { color: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 23, 42, 0.06)' },
       },
       crosshair: {
         mode: 1, // Magnet crosshair
         vertLine: {
-          color: 'rgba(255, 255, 255, 0.25)',
+          color: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(15, 23, 42, 0.25)',
           width: 1,
           style: 3, // Dotted
-          labelBackgroundColor: '#1F2937',
+          labelBackgroundColor: isDark ? '#1F2937' : '#334155',
         },
         horzLine: {
-          color: 'rgba(255, 255, 255, 0.25)',
+          color: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(15, 23, 42, 0.25)',
           width: 1,
           style: 3,
-          labelBackgroundColor: '#1F2937',
+          labelBackgroundColor: isDark ? '#1F2937' : '#334155',
         },
       },
       rightPriceScale: {
-        borderColor: 'rgba(255, 255, 255, 0.08)',
-        textColor: '#94A3B8',
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.1)',
+        textColor: isDark ? '#94A3B8' : '#475569',
         autoScale: true,
       },
       timeScale: {
-        borderColor: 'rgba(255, 255, 255, 0.08)',
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.1)',
         timeVisible: true,
         secondsVisible: false,
       },
@@ -197,7 +230,7 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
       }
     });
 
-    // Resize observer
+    // Resize observer meant to observe
     const handleResize = () => {
       if (chartContainerRef.current && chartRef.current) {
         chartRef.current.applyOptions({
@@ -208,7 +241,7 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
     };
     window.addEventListener('resize', handleResize);
 
-    // Fetch and load historical data
+    // Fetch and load historical data - for historical purpose
     loadChartHistory(asset.id, timeframe);
 
     return () => {
@@ -315,7 +348,7 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
     }
   };
 
-  // Toggle SMA
+  // Toggle SMA - SMA
   const toggleSMA = () => {
     setShowSMA((prev) => {
       const next = !prev;
@@ -369,7 +402,7 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
               </span>
             </div>
 
-            {/* Buy / Sell Quick Buttons */}
+            {/* Buy / Sell Quick Buttons - buy  and  sell function */}
             <div className="hidden sm:flex items-center gap-1.5 pr-3 border-r border-white/10 shrink-0">
               <button className="px-3 py-1 rounded bg-[#F6465D] hover:bg-[#ff3b54] text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer">
                 SELL
@@ -379,7 +412,7 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
               </button>
             </div>
 
-            {/* Timeframe Presets */}
+            {/* Timeframe Presets - for times purpose */}
             <div className="flex items-center gap-1 shrink-0">
               {timeframes.map((t) => (
                 <button
@@ -389,8 +422,8 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
                     loadChartHistory(asset.id, t.tf);
                   }}
                   className={`px-2 py-1 rounded text-xs font-mono transition-all cursor-pointer ${timeframe === t.label
-                      ? 'bg-white/15 text-white font-bold'
-                      : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    ? 'bg-white/15 text-white font-bold'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
                     }`}
                 >
                   {t.label}
@@ -519,8 +552,8 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
                 onClick={() => setActiveDrawingTool(tool.id)}
                 title={tool.title}
                 className={`p-2 rounded-lg transition-all ${activeDrawingTool === tool.id
-                    ? 'bg-[#3E4FFF] text-white shadow-md'
-                    : 'hover:text-white hover:bg-white/5'
+                  ? 'bg-[#3E4FFF] text-white shadow-md'
+                  : 'hover:text-white hover:bg-white/5'
                   }`}
               >
                 <tool.icon className="w-4 h-4" />
