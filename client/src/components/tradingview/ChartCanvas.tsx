@@ -16,7 +16,7 @@ import {
 import { Eye, EyeOff, Settings, X } from 'lucide-react';
 import { ChartStyleType, DrawingItem, DrawingToolId, IndicatorSettings, OHLCData, Point } from './types';
 import { useMarketData } from '../../hooks/useMarketData';
-
+// for all marketdata anlysis
 export interface ChartCanvasHandle {
   getChartCanvas: () => HTMLCanvasElement | null;
   setVisibleRange: (fromLogical: number, toLogical: number) => void;
@@ -78,12 +78,12 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     const [currentEmaVal, setCurrentEmaVal] = useState<number | null>(null);
     const [currentSmaVal, setCurrentSmaVal] = useState<number | null>(null);
 
-    const { candles: liveCandles, volumes: liveVolumes, ema20: liveEma20, loadMoreHistory } = useMarketData(symbol, timeframe);
+    const { candles: liveCandles, volumes: liveVolumes, ema20: liveEma20, loadMoreHistory } = useMarketData(currentSymbol, '1h');
     const hasFitRef = useRef(false);
 
     useEffect(() => {
       hasFitRef.current = false;
-    }, [symbol, timeframe]);
+    }, [currentSymbol]);// all symbols and timeframe purposes
 
     useEffect(() => {
       if (!chartRef.current || !mainSeriesRef.current || liveCandles.length === 0) return;
@@ -97,7 +97,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       }));
 
       if (chartStyle === 'candles' || chartStyle === 'hollow') {
-        (mainSeriesRef.current as ISeriesApi<'Candlestick'>).setData(formatted);
+        (mainSeriesRef.current as ISeriesApi<'Candlestick'>).setData(formatted);// all the formatted candlestick file basiaccly
       } else {
         (mainSeriesRef.current as ISeriesApi<'Line' | 'Area'>).setData(
           formatted.map((c) => ({ time: c.time, value: c.close }))
@@ -119,14 +119,14 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       const last = liveCandles[liveCandles.length - 1];
       if (last) {
         const change = last.close - last.open;
-        const changePct = last.open > 0 ? (change / last.open) * 100 : 0;
+        const changePercent = last.open > 0 ? (change / last.open) * 100 : 0;
         setLatestOHLC({
           open: last.open,
           high: last.high,
           low: last.low,
           close: last.close,
           change,
-          changePct,
+          changePercent,
         });
       }
       if (liveEma20.length > 0) {
@@ -134,7 +134,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       }
 
       if (!hasFitRef.current) {
-        chartRef.current.timeScale().fitContent();
+        chartRef.current.timeScale().fitContent();//refference content
         hasFitRef.current = true;
       }
     }, [liveCandles, liveVolumes, liveEma20, chartStyle]);
@@ -213,7 +213,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           horzLine: {
             color: '#758696',
             width: 1,
-            style: 2, // Dashed
+            style: 2, // for the dashed style only
             labelBackgroundColor: document.documentElement.classList.contains('dark') ? '#2A2E39' : '#334155',
           },
         },
@@ -224,8 +224,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           mode: percentScale
             ? PriceScaleMode.Percentage
             : logScale
-            ? PriceScaleMode.Logarithmic
-            : PriceScaleMode.Normal,
+              ? PriceScaleMode.Logarithmic
+              : PriceScaleMode.Normal,
         },
         timeScale: {
           borderColor: document.documentElement.classList.contains('dark') ? '#2A2E39' : '#E2E8F0',
@@ -236,7 +236,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
 
       chartRef.current = chart;
 
-      const themeObserver = new MutationObserver(() => {
+      const themeObserver = new MutationObserver(() => {//  this are custom themes for the obscer
         const dark = document.documentElement.classList.contains('dark');
         chart.applyOptions({
           layout: {
@@ -605,8 +605,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           mode: percentScale
             ? PriceScaleMode.Percentage
             : logScale
-            ? PriceScaleMode.Logarithmic
-            : PriceScaleMode.Normal,
+              ? PriceScaleMode.Logarithmic
+              : PriceScaleMode.Normal,
         },
       });
     }, [gridlinesVisible, percentScale, logScale, autoScale]);
@@ -827,9 +827,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
                   C <strong className="text-white">${activeOHLC.close.toFixed(2)}</strong>
                 </span>
                 <span
-                  className={`font-bold ${
-                    (activeOHLC.change ?? 0) >= 0 ? 'text-[#089981]' : 'text-[#F23645]'
-                  }`}
+                  className={`font-bold ${(activeOHLC.change ?? 0) >= 0 ? 'text-[#089981]' : 'text-[#F23645]'
+                    }`}
                 >
                   {(activeOHLC.change ?? 0) >= 0 ? '+' : ''}
                   {activeOHLC.change?.toFixed(2)} (
@@ -932,9 +931,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           onMouseDown={handleCanvasMouseDown}
           onMouseMove={handleCanvasMouseMove}
           onMouseUp={handleCanvasMouseUp}
-          className={`absolute inset-0 z-10 ${
-            activeDrawingTool === 'cursor' ? 'pointer-events-none' : 'cursor-crosshair'
-          }`}
+          className={`absolute inset-0 z-10 ${activeDrawingTool === 'cursor' ? 'pointer-events-none' : 'cursor-crosshair'
+            }`}
         />
       </div>
     );
