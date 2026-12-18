@@ -970,9 +970,9 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       const y = e.clientY - rect.top;
 
       if (activeDrawingTool === 'brush') {
-        setCurrentDrawingPoints((prev) => [...prev, { x, y }]);
+        setCurrentDrawingPoints((prev) => [...prev, toChartPoint(x, y)]);
       } else {
-        setCurrentDrawingPoints([currentDrawingPoints[0], { x, y }]);
+        setCurrentDrawingPoints([currentDrawingPoints[0], toChartPoint(x, y)]);
       }
     };
 
