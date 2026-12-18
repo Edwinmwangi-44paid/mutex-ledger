@@ -155,9 +155,9 @@ export const App: React.FC = () => {
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   Login Session Expired
-                </h3>
+                </h3>// make sure the user session checked regulary
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Inactivity timeout (30 minutes)
+                  Inactivity timeout (30 minutes)//
                 </p>
               </div>
             </div>
@@ -187,11 +187,10 @@ export const App: React.FC = () => {
 
       {/* Main Content Viewport */}
       <main
-        className={`flex-1 w-full mx-auto relative z-10 ${
-          hidePlatformShell || isTerminalPage
-            ? 'w-full'
-            : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-8'
-        }`}
+        className={`flex-1 w-full mx-auto relative z-10 ${hidePlatformShell || isTerminalPage
+          ? 'w-full'
+          : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-8'
+          }`}
       >
         <Routes>
           {/* Public Landing Page at root when not authenticated; redirects to /discover if signed in */}
@@ -200,7 +199,7 @@ export const App: React.FC = () => {
             element={session ? <UnifiedHome apiBase={API_BASE} /> : <LandingPage isDark={isDark} onToggleTheme={toggleTheme} />}
           />
 
-          {/* Authentication Gateway */}
+          {/* Authentication Gateway - authenticates users */}
           <Route
             path="/auth"
             element={
@@ -236,7 +235,7 @@ export const App: React.FC = () => {
             }
           />
 
-          {/* 1. Sports Domain (Protected / Primary Experience) */}
+          {/* 1. Sports Domain (Protected / Primary Experience) - this only poinst   to our sports bettting page */}
           <Route
             path="/sports"
             element={
@@ -275,7 +274,7 @@ export const App: React.FC = () => {
               session ? (
                 <SuperchartTerminal apiBase={API_BASE} onExit={() => navigate('/tradingview')} />
               ) : (
-                <Navigate to="/auth" replace />
+                <Navigate to="/auth" replace />//navigate auth
               )
             }
           />
@@ -293,7 +292,7 @@ export const App: React.FC = () => {
           <Route path="/crypto" element={<Navigate to="/tradingview" replace />} />
           <Route path="/crypto/:id" element={<Navigate to="/tradingview" replace />} />
 
-          {/* 3. Entertainment & Media Discovery */}
+          {/* 3. Entertainment & Media Discovery - basically plug an d  play */}
           <Route
             path="/entertainment"
             element={
@@ -315,7 +314,7 @@ export const App: React.FC = () => {
             }
           />
 
-          {/* 4. Discover & Unified Feed */}
+          {/* 4. Discover & Unified Feed - discover */}
           <Route
             path="/discover"
             element={
