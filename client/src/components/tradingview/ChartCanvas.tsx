@@ -192,6 +192,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       value: string;
     } | null>(null);
     const [selectedDrawingId, setSelectedDrawingId] = useState<string | null>(null);
+    const [propertiesDrawingId, setPropertiesDrawingId] = useState<string | null>(null);
     const [draggingHandle, setDraggingHandle] = useState<{
       drawingId: string;
       pointIndex: number;
@@ -1328,6 +1329,15 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
                   ))}
                 </div>
               )}
+              {onUpdateDrawing && (
+                <button
+                  onClick={() => setPropertiesDrawingId(selectedDrawing.id)}
+                  className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-[#2A2E39] transition-colors cursor-pointer"
+                  title="Drawing properties"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                </button>
+              )}
               {onCloneDrawing && (
                 <button
                   onClick={() => onCloneDrawing(selectedDrawing)}
@@ -1356,6 +1366,94 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
               >
                 <X className="w-3.5 h-3.5" />
               </button>
+            </div>
+          );
+        })()}
+
+        {/* Drawing Properties Modal */}
+        {(() => {
+          const propDrawing = drawings.find((d) => d.id === propertiesDrawingId);
+          if (!propDrawing || !onUpdateDrawing) return null;
+          return (
+            <div
+              onClick={() => setPropertiesDrawingId(null)}
+              className="fixed inset-0 z-[160] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1E222D] border border-slate-200 dark:border-[#2A2E39] shadow-2xl overflow-hidden text-xs text-slate-800 dark:text-[#D1D4DC]"
+              >
+                <div className="px-4 py-3 border-b border-slate-200 dark:border-[#2A2E39] flex items-center justify-between">
+                  <span className="font-bold text-sm text-slate-900 dark:text-white capitalize">
+                    {propDrawing.tool.replace('_', ' ')} Properties
+                  </span>
+                  <button
+                    onClick={() => setPropertiesDrawingId(null)}
+                    className="p-1 rounded hover:bg-slate-100 dark:hover:bg-[#2A2E39] text-slate-400 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="p-4 space-y-4">
+                  {/* Line / Fill Color */}
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-500 dark:text-[#787B86] uppercase text-[11px]">
+                      Color
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {['#2962FF', '#089981', '#F23645', '#F59E0B', '#8B5CF6', '#64748B'].map((c) => (
+                        <button
+                          key={c}
+                          onClick={() => onUpdateDrawing({ ...propDrawing, color: c })}
+                          style={{ backgroundColor: c }}
+                          className={`w-5 h-5 rounded-full cursor-pointer ${
+                            (propDrawing.color || '#2962FF') === c ? 'ring-2 ring-offset-1 ring-slate-400' : ''
+                          }`}
+                        />
+                      ))}
+                      <input
+                        type="color"
+                        value={propDrawing.color || '#2962FF'}
+                        onChange={(e) => onUpdateDrawing({ ...propDrawing, color: e.target.value })}
+                        className="w-6 h-6 rounded cursor-pointer bg-transparent border-0"
+                        title="Custom color"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Text / Label */}
+                  <div className="space-y-1.5">
+                    <label className="block font-semibold text-slate-500 dark:text-[#787B86] uppercase text-[11px]">
+                      Text / Label
+                    </label>
+                    <input
+                      type="text"
+                      value={propDrawing.text || ''}
+                      onChange={(e) => onUpdateDrawing({ ...propDrawing, text: e.target.value })}
+                      placeholder="Add label text..."
+                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#131722] border border-slate-200 dark:border-[#2A2E39] text-slate-900 dark:text-white outline-none focus:border-[#2962FF]"
+                    />
+                  </div>
+                </div>
+
+                <div className="px-4 py-3 border-t border-slate-200 dark:border-[#2A2E39] flex items-center justify-between">
+                  <button
+                    onClick={() =>
+                      onUpdateDrawing({ ...propDrawing, color: '#2962FF', text: '' })
+                    }
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#2A2E39] hover:bg-slate-100 dark:hover:bg-[#2A2E39] text-slate-600 dark:text-[#D1D4DC] font-semibold cursor-pointer"
+                  >
+                    Reset Defaults
+                  </button>
+                  <button
+                    onClick={() => setPropertiesDrawingId(null)}
+                    className="px-4 py-1.5 rounded-lg bg-[#2962FF] hover:bg-[#1E53E5] text-white font-bold cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
             </div>
           );
         })()}
