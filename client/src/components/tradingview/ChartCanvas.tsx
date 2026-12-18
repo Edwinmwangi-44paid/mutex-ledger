@@ -33,6 +33,7 @@ interface ChartCanvasProps {
   activeDrawingTool: DrawingToolId;
   onDrawingComplete: (drawing: DrawingItem) => void;
   onDeleteDrawing?: (id: string) => void;
+  onUpdateDrawing?: (drawing: DrawingItem) => void;
   onCloneDrawing?: (drawing: DrawingItem) => void;
   drawings: DrawingItem[];
   drawingsHidden: boolean;
@@ -55,6 +56,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       activeDrawingTool,
       onDrawingComplete,
       onDeleteDrawing,
+      onUpdateDrawing,
       onCloneDrawing,
       drawings,
       drawingsHidden,
@@ -190,6 +192,10 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       value: string;
     } | null>(null);
     const [selectedDrawingId, setSelectedDrawingId] = useState<string | null>(null);
+    const [draggingHandle, setDraggingHandle] = useState<{
+      drawingId: string;
+      pointIndex: number;
+    } | null>(null);
 
     const findDrawingAtPoint = (x: number, y: number): DrawingItem | null => {
       const threshold = 14;
@@ -914,6 +920,21 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       }
 
       ctx.restore();
+
+      // Render resize anchor handles when this drawing is selected
+      if (item.id === selectedDrawingId && pts.length >= 1) {
+        ctx.save();
+        pts.forEach((p) => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#2962FF';
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
     };
 
     useEffect(() => {
@@ -934,12 +955,30 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
 
     // 5. DRAWING TOOL MOUSE HANDLERS
     const handleCanvasMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
-      if (activeDrawingTool === 'cursor' || drawingsLocked) return;
+      if (drawingsLocked) return;
 
       const rect = overlayCanvasRef.current?.getBoundingClientRect();
       if (!rect) return;
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
+
+      // Check if user grabbed a resize anchor handle on the selected drawing
+      if (activeDrawingTool === 'cursor' && selectedDrawingId) {
+        const selected = drawings.find((d) => d.id === selectedDrawingId);
+        if (selected) {
+          const resolved = selected.points.map(resolvePoint);
+          const idx = resolved.findIndex((p) => Math.hypot(p.x - x, p.y - y) <= 10);
+          if (idx !== -1) {
+            setDraggingHandle({ drawingId: selected.id, pointIndex: idx });
+            return;
+          }
+        }
+        const hit = findDrawingAtPoint(x, y);
+        setSelectedDrawingId(hit ? hit.id : null);
+        return;
+      }
+
+      if (activeDrawingTool === 'cursor') return;
 
       if (activeDrawingTool === 'text') {
         setTextInput({ x, y, value: '' });
@@ -964,11 +1003,24 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     };
 
     const handleCanvasMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-      if (!isDrawing || drawingsLocked) return;
+      if (drawingsLocked) return;
       const rect = overlayCanvasRef.current?.getBoundingClientRect();
       if (!rect) return;
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
+
+      if (draggingHandle && onUpdateDrawing) {
+        const target = drawings.find((d) => d.id === draggingHandle.drawingId);
+        if (target) {
+          const nextPoints = target.points.map((pt, i) =>
+            i === draggingHandle.pointIndex ? toChartPoint(x, y) : pt
+          );
+          onUpdateDrawing({ ...target, points: nextPoints });
+        }
+        return;
+      }
+
+      if (!isDrawing) return;
 
       if (activeDrawingTool === 'brush') {
         setCurrentDrawingPoints((prev) => [...prev, toChartPoint(x, y)]);
@@ -978,6 +1030,10 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     };
 
     const handleCanvasMouseUp = () => {
+      if (draggingHandle) {
+        setDraggingHandle(null);
+        return;
+      }
       if (activeDrawingTool === 'brush' && isDrawing) {
         setIsDrawing(false);
         onDrawingComplete({
@@ -1129,8 +1185,13 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           onMouseDown={handleCanvasMouseDown}
           onMouseMove={handleCanvasMouseMove}
           onMouseUp={handleCanvasMouseUp}
-          className={`absolute inset-0 z-10 ${activeDrawingTool === 'cursor' ? 'pointer-events-none' : 'cursor-crosshair'
-            }`}
+          className={`absolute inset-0 z-10 ${
+            activeDrawingTool === 'cursor' && !selectedDrawingId
+              ? 'pointer-events-none'
+              : activeDrawingTool === 'cursor'
+              ? 'cursor-grab'
+              : 'cursor-crosshair'
+          }`}
         />
 
         {/* Inline Text Note Input */}

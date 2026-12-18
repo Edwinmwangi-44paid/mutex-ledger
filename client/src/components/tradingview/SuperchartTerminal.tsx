@@ -340,6 +340,9 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
           activeDrawingTool={activeDrawingTool}
           onDrawingComplete={handleDrawingComplete}
           onDeleteDrawing={(id) => setDrawings((prev) => prev.filter((d) => d.id !== id))}
+          onUpdateDrawing={(updated) =>
+            setDrawings((prev) => prev.map((d) => (d.id === updated.id ? updated : d)))
+          }
           onCloneDrawing={(drawing) =>
             setDrawings((prev) => [
               ...prev,
@@ -367,6 +370,9 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
           onSelectSymbol={(sym) => setCurrentSymbol(sym)}
           drawings={drawings}
           onDeleteDrawing={(id) => setDrawings((prev) => prev.filter((d) => d.id !== id))}
+          onUpdateDrawing={(updated) =>
+            setDrawings((prev) => prev.map((d) => (d.id === updated.id ? updated : d)))
+          }
           watchlist={watchlistData}
           onAddToWatchlist={(sym) => {
             setWatchlistData((prev) => [
