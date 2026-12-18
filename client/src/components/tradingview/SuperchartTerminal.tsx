@@ -184,6 +184,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
     newHistory.push(newDrawings);
     setDrawingsHistory(newHistory);
     setHistoryIndex(newHistory.length - 1);
+    setActiveDrawingTool('cursor');
   };
 
   const handleUndo = () => {
@@ -211,6 +212,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
     newHistory.push([]);
     setDrawingsHistory(newHistory);
     setHistoryIndex(newHistory.length - 1);
+    setActiveDrawingTool('cursor');
   };
 
   // Screenshot canvas export
