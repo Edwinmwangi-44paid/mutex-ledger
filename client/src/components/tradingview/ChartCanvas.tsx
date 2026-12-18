@@ -939,7 +939,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
 
     useEffect(() => {
       drawOverlay();
-    }, [drawings, currentDrawingPoints, isDrawing, drawingsHidden, liveCandles]);
+    }, [drawings, currentDrawingPoints, isDrawing, drawingsHidden, liveCandles, selectedDrawingId]);
 
     useEffect(() => {
       const chart = chartRef.current;
@@ -991,14 +991,16 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       } else {
         // Complete two-point tools
         const updated = [...currentDrawingPoints, toChartPoint(x, y)];
+        const newId = `draw-${Date.now()}`;
         setIsDrawing(false);
         setCurrentDrawingPoints([]);
         onDrawingComplete({
-          id: `draw-${Date.now()}`,
+          id: newId,
           tool: activeDrawingTool,
           points: updated,
           completed: true,
         });
+        setSelectedDrawingId(newId);
       }
     };
 
