@@ -61,9 +61,9 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
   ];
 
   return (
-    <div className="w-[48px] bg-white dark:bg-[#131722] border-r border-slate-200 dark:border-[#2A2E39] flex flex-col items-center py-2 justify-between text-slate-500 dark:text-[#787B86] shrink-0 select-none z-20">
-      {/* Upper drawing tool icons - for all upfront necessary drawing*/}
-      <div className="flex flex-col items-center gap-1 w-full px-1">
+    <div className="w-[48px] bg-white dark:bg-[#131722] border-r border-slate-200 dark:border-[#2A2E39] flex flex-col items-center py-2 justify-between text-slate-500 dark:text-[#787B86] shrink-0 select-none z-20 h-full overflow-hidden">
+      {/* Upper drawing tool icons - scrollable so bottom utility bar stays pinned */}
+      <div className="flex flex-col items-center gap-1 w-full px-1 overflow-y-auto min-h-0 flex-1">
         {tools.map((t) => {
           const Icon = t.icon;
           const isActive = activeTool === t.id;
