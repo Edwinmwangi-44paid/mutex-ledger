@@ -1,0 +1,231 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+
+export interface CandlePoint {
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+}
+
+export interface VolumePoint {
+  time: number;
+  value: number;
+  color: string;
+}
+
+export interface EmaPoint {
+  time: number;
+  value: number;
+}
+
+export type WsStatus = 'OPEN' | 'CONNECTING' | 'CLOSED';
+
+const BINANCE_PAIR_MAP: Record<string, string> = {
+  BTC: 'BTCUSDT',
+  BTCUSD: 'BTCUSDT',
+  ETH: 'ETHUSDT',
+  ETHUSD: 'ETHUSDT',
+  SOL: 'SOLUSDT',
+  SOLUSD: 'SOLUSDT',
+};
+
+const BINANCE_INTERVAL_MAP: Record<string, string> = {
+  '1m': '1m',
+  '5m': '5m',
+  '15m': '15m',
+  '1h': '1h',
+  '4h': '4h',
+  '1d': '1d',
+  '1D': '1d',
+  '1W': '1w',
+  '1w': '1w',
+};
+
+function calculateEMA(candles: CandlePoint[], period = 20): EmaPoint[] {
+  if (candles.length === 0) return [];
+  const k = 2 / (period + 1);
+  const result: EmaPoint[] = [];
+  let ema = candles[0].close;
+
+  for (let i = 0; i < candles.length; i++) {
+    const close = candles[i].close;
+    ema = i === 0 ? close : close * k + ema * (1 - k);
+    result.push({ time: candles[i].time, value: Number(ema.toFixed(4)) });
+  }
+  return result;
+}
+
+export function useMarketData(symbol: string, interval: string) {
+  const [candles, setCandles] = useState<CandlePoint[]>([]);
+  const [volumes, setVolumes] = useState<VolumePoint[]>([]);
+  const [ema20, setEma20] = useState<EmaPoint[]>([]);
+  const [wsStatus, setWsStatus] = useState<WsStatus>('CONNECTING');
+  const [error, setError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
+  const wsRef = useRef<WebSocket | null>(null);
+
+  const retry = useCallback(() => {
+    setReloadNonce((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (wsRef.current) {
+      wsRef.current.close();
+      wsRef.current = null;
+    }
+
+    const upper = symbol.toUpperCase();
+    const binancePair = BINANCE_PAIR_MAP[upper];
+    const binanceInterval = BINANCE_INTERVAL_MAP[interval] || '1h';
+
+    const loadCrypto = async (pair: string) => {
+      setWsStatus('CONNECTING');
+      setError(null);
+      try {
+        const res = await fetch(
+          `https://api.binance.com/api/v3/klines?symbol=${pair}&interval=${binanceInterval}&limit=500`
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw: any[] = await res.json();
+        if (cancelled) return;
+
+        const parsedCandles: CandlePoint[] = raw.map((k) => ({
+          time: Math.floor(k[0] / 1000),
+          open: parseFloat(k[1]),
+          high: parseFloat(k[2]),
+          low: parseFloat(k[3]),
+          close: parseFloat(k[4]),
+        }));
+        const parsedVolumes: VolumePoint[] = raw.map((k) => {
+          const open = parseFloat(k[1]);
+          const close = parseFloat(k[4]);
+          return {
+            time: Math.floor(k[0] / 1000),
+            value: parseFloat(k[5]),
+            color: close >= open ? 'rgba(8, 153, 129, 0.5)' : 'rgba(242, 54, 69, 0.5)',
+          };
+        });
+
+        setCandles(parsedCandles);
+        setVolumes(parsedVolumes);
+        setEma20(calculateEMA(parsedCandles, 20));
+
+        const ws = new WebSocket(
+          `wss://stream.binance.com:9443/ws/${pair.toLowerCase()}@kline_${binanceInterval}`
+        );
+        wsRef.current = ws;
+
+        ws.onopen = () => {
+          if (!cancelled) setWsStatus('OPEN');
+        };
+        ws.onclose = () => {
+          if (!cancelled) setWsStatus('CLOSED');
+        };
+        ws.onerror = () => {
+          if (!cancelled) setWsStatus('CLOSED');
+        };
+        ws.onmessage = (event) => {
+          if (cancelled) return;
+          try {
+            const msg = JSON.parse(event.data);
+            const k = msg?.k;
+            if (!k) return;
+            const point: CandlePoint = {
+              time: Math.floor(k.t / 1000),
+              open: parseFloat(k.o),
+              high: parseFloat(k.h),
+              low: parseFloat(k.l),
+              close: parseFloat(k.c),
+            };
+            const volPoint: VolumePoint = {
+              time: point.time,
+              value: parseFloat(k.v),
+              color: point.close >= point.open ? 'rgba(8, 153, 129, 0.5)' : 'rgba(242, 54, 69, 0.5)',
+            };
+
+            setCandles((prev) => {
+              const next = [...prev];
+              const lastIdx = next.length - 1;
+              if (lastIdx >= 0 && next[lastIdx].time === point.time) {
+                next[lastIdx] = point;
+              } else {
+                next.push(point);
+              }
+              setEma20(calculateEMA(next, 20));
+              return next;
+            });
+
+            setVolumes((prev) => {
+              const next = [...prev];
+              const lastIdx = next.length - 1;
+              if (lastIdx >= 0 && next[lastIdx].time === volPoint.time) {
+                next[lastIdx] = volPoint;
+              } else {
+                next.push(volPoint);
+              }
+              return next;
+            });
+          } catch {
+            /* ignore malformed tick */
+          }
+        };
+      } catch (err: any) {
+        if (!cancelled) {
+          setError(err?.message || 'Failed to load market data');
+          setWsStatus('CLOSED');
+        }
+      }
+    };
+
+    const loadFinnhub = async () => {
+      const apiKey = import.meta.env.VITE_FINNHUB_API_KEY;
+      if (!apiKey) {
+        setWsStatus('CLOSED');
+        setError('VITE_FINNHUB_API_KEY not configured for non-crypto assets');
+        return;
+      }
+      setWsStatus('CONNECTING');
+      setError(null);
+      const ws = new WebSocket(`wss://ws.finnhub.io?token=${apiKey}`);
+      wsRef.current = ws;
+      ws.onopen = () => {
+        if (!cancelled) {
+          setWsStatus('OPEN');
+          ws.send(JSON.stringify({ type: 'subscribe', symbol: upper }));
+        }
+      };
+      ws.onclose = () => {
+        if (!cancelled) setWsStatus('CLOSED');
+      };
+      ws.onerror = () => {
+        if (!cancelled) setWsStatus('CLOSED');
+      };
+    };
+
+    if (binancePair) {
+      loadCrypto(binancePair);
+    } else {
+      loadFinnhub();
+    }
+
+    return () => {
+      cancelled = true;
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
+    };
+  }, [symbol, interval, reloadNonce]);
+
+  return {
+    candles,
+    volumes,
+    ema20,
+    latestCandle: candles.length > 0 ? candles[candles.length - 1] : null,
+    wsStatus,
+    error,
+    retry,
+  };
+}
