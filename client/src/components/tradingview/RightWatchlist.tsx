@@ -9,7 +9,9 @@ import {
   ArrowDownRight,
   X,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
+import { DrawingItem } from './types';
 
 interface WatchlistRow {
   symbol: string;
@@ -31,6 +33,8 @@ interface RightWatchlistProps {
   selectedAssetDetails: WatchlistRow | null;
   collapsed: boolean;
   onToggleCollapse: () => void;
+  drawings?: DrawingItem[];
+  onDeleteDrawing?: (id: string) => void;
 }
 
 export const RightWatchlist: React.FC<RightWatchlistProps> = ({// reac watch prop character purposes
@@ -41,6 +45,8 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({// reac watch pro
   selectedAssetDetails,
   collapsed,
   onToggleCollapse,
+  drawings = [],
+  onDeleteDrawing,
 }) => {
   const [activeTab, setActiveTab] = useState<'watchlist' | 'alerts' | 'objects' | 'data'>('watchlist');
   const [orderSide, setOrderSide] = useState<'BUY' | 'SELL' | null>(null);
@@ -354,6 +360,32 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({// reac watch pro
                   <span className="text-[10px] text-[#2962FF]">{alerts.length}</span>
                 </div>
               </div>
+              {drawings.length > 0 && (
+                <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-[#2A2E39]">
+                  <span className="text-[10px] uppercase font-mono text-slate-500 dark:text-[#787B86]">
+                    Drawings ({drawings.length})
+                  </span>
+                  {drawings.map((d, idx) => (
+                    <div
+                      key={d.id}
+                      className="flex items-center justify-between px-2.5 py-1.5 rounded bg-slate-100 dark:bg-[#1E222D] text-xs font-mono"
+                    >
+                      <span className="text-slate-900 dark:text-white capitalize truncate">
+                        {d.tool.replace('_', ' ')} #{idx + 1}
+                      </span>
+                      {onDeleteDrawing && (
+                        <button
+                          onClick={() => onDeleteDrawing(d.id)}
+                          className="text-slate-400 hover:text-[#F23645] cursor-pointer p-0.5"
+                          title="Delete drawing"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <div className="p-4 space-y-3 font-mono text-xs">

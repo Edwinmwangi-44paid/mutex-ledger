@@ -352,6 +352,8 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
         <RightWatchlist
           currentSymbol={currentSymbol}
           onSelectSymbol={(sym) => setCurrentSymbol(sym)}
+          drawings={drawings}
+          onDeleteDrawing={(id) => setDrawings((prev) => prev.filter((d) => d.id !== id))}
           watchlist={watchlistData}
           onAddToWatchlist={(sym) => {
             setWatchlistData((prev) => [
