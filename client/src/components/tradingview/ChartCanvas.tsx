@@ -894,24 +894,46 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#ffffff' : '#0f172a';
         ctx.font = '12px sans-serif';
         ctx.fillText(item.text || 'Annotation Note', pts[0].x, pts[0].y);
-      } else if (item.tool === 'long_position' && pts.length >= 2) {
+      } else if ((item.tool === 'long_position' || item.tool === 'short_position') && pts.length >= 2) {
+        const isLong = item.tool === 'long_position';
+        const leftX = Math.min(pts[0].x, pts[1].x);
+        const w = Math.max(140, Math.abs(pts[1].x - pts[0].x));
         const entryY = pts[0].y;
         const targetY = pts[1].y;
         const stopY = entryY + (entryY - targetY) * 0.5;
-        const w = 120;
 
-        // Profit green box
-        ctx.fillStyle = 'rgba(8, 153, 129, 0.25)';
-        ctx.fillRect(pts[0].x, targetY, w, entryY - targetY);
-
-        // Loss red box
-        ctx.fillStyle = 'rgba(242, 54, 69, 0.25)';
-        ctx.fillRect(pts[0].x, entryY, w, stopY - entryY);
-
+        // Profit box (green) & Stop box (red)
+        ctx.fillStyle = 'rgba(8, 153, 129, 0.22)';
+        ctx.fillRect(leftX, Math.min(entryY, targetY), w, Math.abs(targetY - entryY));
         ctx.strokeStyle = '#089981';
-        ctx.strokeRect(pts[0].x, targetY, w, entryY - targetY);
+        ctx.strokeRect(leftX, Math.min(entryY, targetY), w, Math.abs(targetY - entryY));
+
+        ctx.fillStyle = 'rgba(242, 54, 69, 0.22)';
+        ctx.fillRect(leftX, Math.min(entryY, stopY), w, Math.abs(stopY - entryY));
         ctx.strokeStyle = '#F23645';
-        ctx.strokeRect(pts[0].x, entryY, w, stopY - entryY);
+        ctx.strokeRect(leftX, Math.min(entryY, stopY), w, Math.abs(stopY - entryY));
+
+        const entryPrice = mainSeriesRef.current?.coordinateToPrice(entryY) ?? 0;
+        const targetPrice = mainSeriesRef.current?.coordinateToPrice(targetY) ?? 0;
+        const stopPrice = mainSeriesRef.current?.coordinateToPrice(stopY) ?? 0;
+        const pipSize = entryPrice > 0 && entryPrice < 20 ? 0.0001 : 0.1;
+        const rewardPips = Math.round(Math.abs(targetPrice - entryPrice) / pipSize);
+        const riskPips = Math.round(Math.abs(entryPrice - stopPrice) / pipSize);
+        const rr = riskPips > 0 ? (rewardPips / riskPips).toFixed(2) : '0.00';
+
+        ctx.font = 'bold 10px monospace';
+        ctx.fillStyle = '#089981';
+        ctx.fillText(
+          `${isLong ? 'LONG' : 'SHORT'} TP: +${rewardPips} pips`,
+          leftX + 6,
+          isLong ? Math.min(entryY, targetY) + 13 : Math.max(entryY, targetY) - 5
+        );
+        ctx.fillStyle = '#F23645';
+        ctx.fillText(
+          `SL: -${riskPips} pips  |  R:R 1:${rr}`,
+          leftX + 6,
+          isLong ? Math.max(entryY, stopY) - 5 : Math.min(entryY, stopY) + 13
+        );
       } else if (item.tool === 'ruler' && pts.length >= 2) {
         ctx.strokeStyle = '#2962FF';
         ctx.setLineDash([4, 4]);
@@ -1047,7 +1069,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           const nextPoints = draggingDrawing.origPoints.map((orig) =>
             toChartPoint(orig.x + dx, orig.y + dy)
           );
-          onUpdateDrawing({ ...target, points: nextPoints });
+          onUpdateDrawing({ ...target, points: nextPoints });//this basically make sure  that the drawing are actually moving
         }
         return;
       }
