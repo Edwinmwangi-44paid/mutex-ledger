@@ -247,25 +247,40 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
         bars = Math.min(24, len);
         break;
       case '5D':
-        bars = Math.min(len, 30);
-        break;
-      case '1M':
-        bars = Math.min(len, 60);
-        break;
-      case '3M':
-        bars = Math.min(len, 90);
-        break;
-      case '6M':
-        bars = Math.min(len, 180);
-        break;
-      case 'YTD':
-      case '1Y':
-      case 'All':
-        chartCanvasRef.current.resetLogicalRange();
-        return;
+    const tfMinutesMap: Record<string, number> = {
+      '1m': 1,
+      '5m': 5,
+      '15m': 15,
+      '1h': 60,
+      '4h': 240,
+      '1D': 1440,
+      '1d': 1440,
+      '1W': 10080,
+      '1w': 10080,
+    };
+    const tfMinutes = tfMinutesMap[timeframe] || 60;
+    const rangeDaysMap: Record<string, number> = {
+      '1D': 1,
+      '5D': 5,
+      '1M': 30,
+      '3M': 90,
+      '6M': 180,
+      '1Y': 365,
+    };
+
+    if (range === 'All') {
+      chartCanvasRef.current.resetLogicalRange();
+      return;
     }
 
-    chartCanvasRef.current.setVisibleRange(len - bars, len);
+    const days =
+      range === 'YTD'
+        ? Math.max(1, Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 1).getTime()) / 86400000))
+        : rangeDaysMap[range] || 30;
+
+    const bars = Math.max(5, Math.round((days * 1440) / tfMinutes));
+    const totalBars = Math.max(len, 500);
+    chartCanvasRef.current.setVisibleRange(Math.max(0, totalBars - bars), totalBars + 5);
   };
 
   const selectedAssetDetails =
