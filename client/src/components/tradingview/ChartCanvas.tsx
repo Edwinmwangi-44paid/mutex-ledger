@@ -77,7 +77,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     const [currentEmaVal, setCurrentEmaVal] = useState<number | null>(null);
     const [currentSmaVal, setCurrentSmaVal] = useState<number | null>(null);
 
-    // In-progress drawing state
+    // In-progress drawing state for the app neccessary drawing
     const [isDrawing, setIsDrawing] = useState<boolean>(false);
     const [currentDrawingPoints, setCurrentDrawingPoints] = useState<Point[]>([]);
 
@@ -120,7 +120,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           textColor: document.documentElement.classList.contains('dark') ? '#787B86' : '#475569',
           fontSize: 11,
           fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-          attributionLogo: false, // CRITICAL: COMPLETELY REMOVES BOTTOM-LEFT "TV" LOGO
+          attributionLogo: false, // CRITICAL: COMPLETELY REMOVES BOTTOM-LEFT "TV" LOGO - meant for tv logos and basiccaly all the attribute behind that
         },
         grid: {
           vertLines: { color: gridlinesVisible ? (document.documentElement.classList.contains('dark') ? '#2A2E39' : '#E2E8F0') : 'transparent' },
@@ -413,6 +413,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       if (volumeSeriesRef.current) {
         volumeSeriesRef.current.setData(volumeData);
       }
+
+      chartRef.current?.timeScale().fitContent();
 
       // Update Latest OHLC in Legend
       const last = rawCandles[rawCandles.length - 1];
