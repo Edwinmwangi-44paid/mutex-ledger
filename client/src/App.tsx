@@ -144,34 +144,29 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Session Expired Notification Modal */}
+      {/* Session Expired Top Bouncy Toast Notification */}
       {sessionExpiredNotice && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-amber-500/40 bg-white dark:bg-[#131722] p-6 shadow-2xl space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold text-lg">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[200] w-[92%] max-w-md animate-bounce">
+          <div className="rounded-xl border border-amber-500/40 bg-white dark:bg-[#131722] px-4 py-3 shadow-2xl flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold text-sm shrink-0">
                 !
               </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-900 dark:text-white">
                   Login Session Expired
-                </h3>// make sure the user session checked regulary
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Inactivity timeout (30 minutes)//
+                </p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
+                  Signed out after 30 minutes of inactivity. Please sign in again.
                 </p>
               </div>
             </div>
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              For your security, you have been signed out because your session was idle for 30 minutes. Please sign in again to continue.
-            </p>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                onClick={() => setSessionExpiredNotice(false)}
-                className="px-4 py-2 rounded-lg bg-[#2962FF] hover:bg-[#1E53E5] text-white text-xs font-bold transition-colors cursor-pointer"
-              >
-                OK, Sign In
-              </button>
-            </div>
+            <button
+              onClick={() => setSessionExpiredNotice(false)}
+              className="shrink-0 px-3 py-1.5 rounded-lg bg-[#2962FF] hover:bg-[#1E53E5] text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              Dismiss
+            </button>
           </div>
         </div>
       )}
