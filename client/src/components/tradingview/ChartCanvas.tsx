@@ -134,7 +134,11 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       }
 
       if (!hasFitRef.current) {
-        chartRef.current.timeScale().fitContent();//refference content
+        const total = liveCandles.length;
+        chartRef.current.timeScale().setVisibleLogicalRange({
+          from: Math.max(0, total - 100),
+          to: total + 5,
+        });
         hasFitRef.current = true;
       }
     }, [liveCandles, liveVolumes, liveEma20, chartStyle]);
