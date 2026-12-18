@@ -50,7 +50,7 @@ export const BottomFooter: React.FC<BottomFooterProps> = ({
   ];
 
   return (
-    <div className="h-[32px] bg-[#131722] border-t border-[#2A2E39] px-3 flex items-center justify-between text-[11px] font-mono text-[#787B86] select-none z-30 shrink-0">
+    <div className="h-[32px] bg-white dark:bg-[#131722] border-t border-slate-200 dark:border-[#2A2E39] px-3 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-[#787B86] select-none z-30 shrink-0">
       {/* Left: Range Zoom buttons */}
       <div className="flex items-center gap-1">
         {ranges.map((r) => (
@@ -63,7 +63,7 @@ export const BottomFooter: React.FC<BottomFooterProps> = ({
             className={`px-1.5 py-0.5 rounded transition-all cursor-pointer ${
               activeRange === r
                 ? 'text-[#2962FF] font-bold bg-[#2962FF]/10'
-                : 'hover:text-[#D1D4DC] hover:bg-[#2A2E39]'
+                : 'hover:text-slate-800 dark:text-[#D1D4DC] hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39]'
             }`}
           >
             {r}
@@ -73,15 +73,15 @@ export const BottomFooter: React.FC<BottomFooterProps> = ({
 
       {/* Right: Live UTC+03:00 clock & % / log / auto controls */}
       <div className="flex items-center gap-3">
-        <span className="text-[#D1D4DC] font-mono">{currentTime} (UTC+03:00)</span>
+        <span className="text-slate-800 dark:text-[#D1D4DC] font-mono">{currentTime} (UTC+03:00)</span>
 
-        <div className="h-3 w-[1px] bg-[#2A2E39]" />
+        <div className="h-3 w-[1px] bg-slate-100 dark:bg-[#2A2E39]" />
 
         <div className="flex items-center gap-1">
           <button
             onClick={onTogglePercentScale}
             className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
-              percentScale ? 'text-[#2962FF] font-bold bg-[#2962FF]/10' : 'hover:text-[#D1D4DC]'
+              percentScale ? 'text-[#2962FF] font-bold bg-[#2962FF]/10' : 'hover:text-slate-800 dark:text-[#D1D4DC]'
             }`}
             title="Percentage Price Scale"
           >
@@ -90,7 +90,7 @@ export const BottomFooter: React.FC<BottomFooterProps> = ({
           <button
             onClick={onToggleLogScale}
             className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
-              logScale ? 'text-[#2962FF] font-bold bg-[#2962FF]/10' : 'hover:text-[#D1D4DC]'
+              logScale ? 'text-[#2962FF] font-bold bg-[#2962FF]/10' : 'hover:text-slate-800 dark:text-[#D1D4DC]'
             }`}
             title="Logarithmic Price Scale"
           >
@@ -99,7 +99,7 @@ export const BottomFooter: React.FC<BottomFooterProps> = ({
           <button
             onClick={onToggleAutoScale}
             className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
-              autoScale ? 'text-[#2962FF] font-bold bg-[#2962FF]/10' : 'hover:text-[#D1D4DC]'
+              autoScale ? 'text-[#2962FF] font-bold bg-[#2962FF]/10' : 'hover:text-slate-800 dark:text-[#D1D4DC]'
             }`}
             title="Auto-fit Price Scale"
           >

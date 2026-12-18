@@ -268,7 +268,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
     };
 
   return (
-    <div className="w-full h-screen bg-[#131722] text-[#D1D4DC] flex flex-col overflow-hidden select-none font-sans">
+    <div className="w-full h-screen bg-white dark:bg-[#131722] text-slate-800 dark:text-[#D1D4DC] flex flex-col overflow-hidden select-none font-sans">
       {/* 1. TOP HEADER BAR (42px) */}
       <TopToolbar
         currentSymbol={currentSymbol}

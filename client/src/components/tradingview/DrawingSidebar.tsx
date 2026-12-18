@@ -55,7 +55,7 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
   ];
 
   return (
-    <div className="w-[48px] bg-[#131722] border-r border-[#2A2E39] flex flex-col items-center py-2 justify-between text-[#787B86] shrink-0 select-none z-20">
+    <div className="w-[48px] bg-white dark:bg-[#131722] border-r border-slate-200 dark:border-[#2A2E39] flex flex-col items-center py-2 justify-between text-slate-500 dark:text-[#787B86] shrink-0 select-none z-20">
       {/* Upper drawing tool icons */}
       <div className="flex flex-col items-center gap-1 w-full px-1">
         {tools.map((t) => {
@@ -68,13 +68,13 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
               className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer relative group ${
                 isActive
                   ? 'bg-[#2962FF] text-white shadow-sm'
-                  : 'hover:bg-[#2A2E39] hover:text-[#D1D4DC]'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
               }`}
               title={t.title}
             >
               <Icon className="w-4 h-4" />
               {/* Tooltip on right */}
-              <div className="absolute left-full ml-2 px-2 py-1 bg-[#1E222D] text-white text-[10px] rounded shadow-lg whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50 border border-[#2A2E39]">
+              <div className="absolute left-full ml-2 px-2 py-1 bg-slate-50 dark:bg-[#1E222D] text-white text-[10px] rounded shadow-lg whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50 border border-slate-200 dark:border-[#2A2E39]">
                 {t.title}
               </div>
             </button>
@@ -83,14 +83,14 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
       </div>
 
       {/* Bottom utility controls: Magnet, Lock, Hide, Trash */}
-      <div className="flex flex-col items-center gap-1 w-full px-1 border-t border-[#2A2E39] pt-2">
+      <div className="flex flex-col items-center gap-1 w-full px-1 border-t border-slate-200 dark:border-[#2A2E39] pt-2">
         {/* Magnet Snap to OHLC */}
         <button
           onClick={onToggleMagnet}
           className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer ${
             magnetEnabled
               ? 'bg-[#2962FF]/20 text-[#2962FF] border border-[#2962FF]/40'
-              : 'hover:bg-[#2A2E39] hover:text-[#D1D4DC]'
+              : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
           }`}
           title={magnetEnabled ? 'Magnet Snap: ON' : 'Magnet Snap: OFF'}
         >
@@ -103,7 +103,7 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
           className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer ${
             drawingsLocked
               ? 'bg-[#F23645]/20 text-[#F23645] border border-[#F23645]/40'
-              : 'hover:bg-[#2A2E39] hover:text-[#D1D4DC]'
+              : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
           }`}
           title={drawingsLocked ? 'Unlock All Drawings' : 'Lock All Drawings'}
         >
@@ -116,7 +116,7 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
           className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer ${
             drawingsHidden
               ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
-              : 'hover:bg-[#2A2E39] hover:text-[#D1D4DC]'
+              : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
           }`}
           title={drawingsHidden ? 'Show Drawings' : 'Hide Drawings'}
         >

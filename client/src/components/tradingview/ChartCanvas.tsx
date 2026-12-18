@@ -116,15 +116,15 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         width: container.clientWidth,
         height: container.clientHeight,
         layout: {
-          background: { type: ColorType.Solid, color: '#131722' },
-          textColor: '#787B86',
+          background: { type: ColorType.Solid, color: document.documentElement.classList.contains('dark') ? '#131722' : '#FFFFFF' },
+          textColor: document.documentElement.classList.contains('dark') ? '#787B86' : '#475569',
           fontSize: 11,
           fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
           attributionLogo: false, // CRITICAL: COMPLETELY REMOVES BOTTOM-LEFT "TV" LOGO
         },
         grid: {
-          vertLines: { color: gridlinesVisible ? '#2A2E39' : 'transparent' },
-          horzLines: { color: gridlinesVisible ? '#2A2E39' : 'transparent' },
+          vertLines: { color: gridlinesVisible ? (document.documentElement.classList.contains('dark') ? '#2A2E39' : '#E2E8F0') : 'transparent' },
+          horzLines: { color: gridlinesVisible ? (document.documentElement.classList.contains('dark') ? '#2A2E39' : '#E2E8F0') : 'transparent' },
         },
         crosshair: {
           mode: 1, // Magnet crosshair
@@ -132,18 +132,18 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
             color: '#758696',
             width: 1,
             style: 2, // Dashed
-            labelBackgroundColor: '#2A2E39',
+            labelBackgroundColor: document.documentElement.classList.contains('dark') ? '#2A2E39' : '#334155',
           },
           horzLine: {
             color: '#758696',
             width: 1,
             style: 2, // Dashed
-            labelBackgroundColor: '#2A2E39',
+            labelBackgroundColor: document.documentElement.classList.contains('dark') ? '#2A2E39' : '#334155',
           },
         },
         rightPriceScale: {
-          borderColor: '#2A2E39',
-          textColor: '#94A3B8',
+          borderColor: document.documentElement.classList.contains('dark') ? '#2A2E39' : '#E2E8F0',
+          textColor: document.documentElement.classList.contains('dark') ? '#94A3B8' : '#475569',
           autoScale: autoScale,
           mode: percentScale
             ? PriceScaleMode.Percentage
@@ -152,7 +152,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
             : PriceScaleMode.Normal,
         },
         timeScale: {
-          borderColor: '#2A2E39',
+          borderColor: document.documentElement.classList.contains('dark') ? '#2A2E39' : '#E2E8F0',
           timeVisible: true,
           secondsVisible: false,
         },
@@ -702,7 +702,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     const activeOHLC = hoveredOHLC || latestOHLC;
 
     return (
-      <div className="flex-1 w-full h-full relative overflow-hidden bg-[#131722] select-none">
+      <div className="flex-1 w-full h-full relative overflow-hidden bg-white dark:bg-[#131722] select-none">
         {/* Dynamic Live Top-Left OHLC Legend Header */}
         <div className="absolute top-2 left-3 z-20 pointer-events-none flex flex-col gap-1 font-mono text-[11px]">
           {/* Symbol + OHLC */}
