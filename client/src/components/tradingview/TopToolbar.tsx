@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Search,
   ChevronDown,
@@ -65,6 +65,56 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 }) => {
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [allBinancePairs, setAllBinancePairs] = useState<Array<{ id: string; symbol: string; name: string; category: string }>>([]);
+  const [finnhubResults, setFinnhubResults] = useState<Array<{ id: string; symbol: string; name: string; category: string }>>([]);
+
+  useEffect(() => {
+    if (!searchModalOpen || allBinancePairs.length > 0) return;
+    fetch('https://api.binance.com/api/v3/ticker/24hr')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: any[]) => {
+        const usdtPairs = data
+          .filter((d) => typeof d.symbol === 'string' && d.symbol.endsWith('USDT'))
+          .sort((a, b) => parseFloat(b.quoteVolume || '0') - parseFloat(a.quoteVolume || '0'))
+          .slice(0, 200)
+          .map((d) => ({
+            id: `bn-${d.symbol}`,
+            symbol: d.symbol,
+            name: `${d.symbol.replace('USDT', '')} / TetherUS`,
+            category: 'Crypto',
+          }));
+        setAllBinancePairs(usdtPairs);
+      })
+      .catch(() => {});
+  }, [searchModalOpen, allBinancePairs.length]);
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    const apiKey = import.meta.env.VITE_FINNHUB_API_KEY;
+    if (!searchModalOpen || q.length < 2 || !apiKey) {
+      setFinnhubResults([]);
+      return;
+    }
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch(`https://finnhub.io/api/v1/search?q=${encodeURIComponent(q)}&token=${apiKey}`);
+        if (res.ok) {
+          const data = await res.json();
+          setFinnhubResults(
+            (data.result || []).slice(0, 15).map((r: any, idx: number) => ({
+              id: `fh-${r.symbol}-${idx}`,
+              symbol: r.displaySymbol || r.symbol,
+              name: r.description || r.symbol,
+              category: r.type || 'Stocks',
+            }))
+          );
+        }
+      } catch {
+        /* ignore */
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery, searchModalOpen]);
   const [indicatorsModalOpen, setIndicatorsModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [styleDropdownOpen, setStyleDropdownOpen] = useState(false);
@@ -266,40 +316,52 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search symbol (e.g. BTCUSD, AAPL, EURUSD)..."
-                className="bg-transparent border-none outline-none text-sm text-white placeholder-[#787B86] flex-1 font-mono"
+                className="bg-transparent border-none outline-none text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#787B86] flex-1 font-mono"
                 autoFocus
               />
               <button
                 onClick={() => setSearchModalOpen(false)}
-                className="p-1 text-slate-500 dark:text-[#787B86] hover:text-white rounded"
+                className="p-1 text-slate-500 dark:text-[#787B86] hover:text-slate-900 dark:hover:text-white rounded cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="overflow-y-auto p-2 divide-y divide-slate-200 dark:divide-[#2A2E39]/30">
-              {filteredSymbols.length > 0 ? (
-                filteredSymbols.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      onSelectSymbol(item.symbol);
-                      setSearchModalOpen(false);
-                    }}
-                    className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] rounded flex items-center justify-between text-xs transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold font-mono text-white text-sm">{item.symbol}</span>
-                      <span className="text-slate-500 dark:text-[#787B86] truncate max-w-[200px]">{item.name}</span>
-                    </div>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-mono bg-slate-100 dark:bg-[#2A2E39] text-slate-500 dark:text-[#787B86]">
-                      {item.category || 'Asset'}
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <div className="py-8 text-center text-xs text-slate-500 dark:text-[#787B86]">No symbols found for "{searchQuery}"</div>
-              )}
+              {(() => {
+                const q = searchQuery.trim().toLowerCase();
+                const combined = [
+                  ...filteredSymbols,
+                  ...allBinancePairs.filter(
+                    (b) =>
+                      !filteredSymbols.some((f) => f.symbol === b.symbol) &&
+                      (!q || b.symbol.toLowerCase().includes(q) || b.name.toLowerCase().includes(q))
+                  ),
+                  ...finnhubResults,
+                ];
+                return combined.length > 0 ? (
+                  combined.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        onSelectSymbol(item.symbol);
+                        setSearchModalOpen(false);
+                      }}
+                      className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-[#2A2E39] rounded flex items-center justify-between text-xs transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold font-mono text-slate-900 dark:text-white text-sm">{item.symbol}</span>
+                        <span className="text-slate-500 dark:text-[#787B86] truncate max-w-[200px]">{item.name}</span>
+                      </div>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-mono bg-slate-100 dark:bg-[#2A2E39] text-slate-500 dark:text-[#787B86]">
+                        {item.category || 'Asset'}
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <div className="py-8 text-center text-xs text-slate-500 dark:text-[#787B86]">No symbols found for "{searchQuery}"</div>
+                );
+              })()}
             </div>
           </div>
         </div>
