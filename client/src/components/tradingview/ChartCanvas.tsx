@@ -723,8 +723,34 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       }
     };
 
+    const toChartPoint = (x: number, y: number): Point => {
+      const timeVal = chartRef.current?.timeScale().coordinateToTime(x);
+      const priceVal = mainSeriesRef.current?.coordinateToPrice(y);
+      return {
+        x,
+        y,
+        time: typeof timeVal === 'number' ? timeVal : undefined,
+        price: typeof priceVal === 'number' ? priceVal : undefined,
+      };
+    };
+
+    const resolvePoint = (p: Point): { x: number; y: number } => {
+      const rx =
+        p.time !== undefined
+          ? chartRef.current?.timeScale().timeToCoordinate(p.time as Time)
+          : null;
+      const ry =
+        p.price !== undefined
+          ? mainSeriesRef.current?.priceToCoordinate(p.price)
+          : null;
+      return {
+        x: typeof rx === 'number' ? rx : p.x,
+        y: typeof ry === 'number' ? ry : p.y,
+      };
+    };
+
     const renderDrawingItem = (ctx: CanvasRenderingContext2D, item: DrawingItem) => {
-      const pts = item.points;
+      const pts = item.points?.map(resolvePoint);
       if (!pts || pts.length === 0) return;
 
       ctx.save();
@@ -884,7 +910,17 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
 
     useEffect(() => {
       drawOverlay();
-    }, [drawings, currentDrawingPoints, isDrawing, drawingsHidden]);
+    }, [drawings, currentDrawingPoints, isDrawing, drawingsHidden, liveCandles]);
+
+    useEffect(() => {
+      const chart = chartRef.current;
+      if (!chart) return;
+      const onRangeChange = () => drawOverlay();
+      chart.timeScale().subscribeVisibleLogicalRangeChange(onRangeChange);
+      return () => {
+        chart.timeScale().unsubscribeVisibleLogicalRangeChange(onRangeChange);
+      };
+    }, [drawings, drawingsHidden]);
 
     // 5. DRAWING TOOL MOUSE HANDLERS
     const handleCanvasMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -902,10 +938,10 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
 
       if (!isDrawing) {
         setIsDrawing(true);
-        setCurrentDrawingPoints([{ x, y }]);
+        setCurrentDrawingPoints([toChartPoint(x, y)]);
       } else {
         // Complete two-point tools
-        const updated = [...currentDrawingPoints, { x, y }];
+        const updated = [...currentDrawingPoints, toChartPoint(x, y)];
         setIsDrawing(false);
         setCurrentDrawingPoints([]);
         onDrawingComplete({
@@ -1097,7 +1133,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
                   onDrawingComplete({
                     id: `draw-${Date.now()}`,
                     tool: 'text',
-                    points: [{ x: textInput.x, y: textInput.y }],
+                    points: [toChartPoint(textInput.x, textInput.y)],
                     completed: true,
                     text: textInput.value.trim(),
                   });
@@ -1110,12 +1146,12 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
               className="w-44 px-2 py-1 text-xs bg-slate-50 dark:bg-[#131722] border border-slate-200 dark:border-[#2A2E39] rounded text-slate-900 dark:text-white outline-none"
             />
             <button
-              onClick={() => {
+              onClick={() => {// this button helps for drawing puposes
                 if (textInput.value.trim()) {
                   onDrawingComplete({
                     id: `draw-${Date.now()}`,
                     tool: 'text',
-                    points: [{ x: textInput.x, y: textInput.y }],
+                    points: [toChartPoint(textInput.x, textInput.y)],
                     completed: true,
                     text: textInput.value.trim(),
                   });
