@@ -151,7 +151,7 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
     });
     candleSeriesRef.current = candleSeries;
 
-    // Line Series (Optional Toggle)
+    // Line Series (Optional Toggle) toggle
     const lineSeries = chart.addSeries(LineSeries, {
       color: '#3E4FFF',
       lineWidth: 2,
@@ -388,11 +388,10 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
                     setTimeframe(t.label);
                     loadChartHistory(asset.id, t.tf);
                   }}
-                  className={`px-2 py-1 rounded text-xs font-mono transition-all cursor-pointer ${
-                    timeframe === t.label
+                  className={`px-2 py-1 rounded text-xs font-mono transition-all cursor-pointer ${timeframe === t.label
                       ? 'bg-white/15 text-white font-bold'
                       : 'text-gray-400 hover:text-white hover:bg-white/5'
-                  }`}
+                    }`}
                 >
                   {t.label}
                 </button>
@@ -404,18 +403,16 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
               <button
                 onClick={() => toggleChartStyle('candles')}
                 title="Candlestick Chart"
-                className={`p-1.5 rounded transition-all cursor-pointer ${
-                  chartStyle === 'candles' ? 'bg-white/15 text-white' : 'text-gray-400 hover:text-white'
-                }`}
+                className={`p-1.5 rounded transition-all cursor-pointer ${chartStyle === 'candles' ? 'bg-white/15 text-white' : 'text-gray-400 hover:text-white'
+                  }`}
               >
                 <BarChart2 className="w-4 h-4" />
               </button>
               <button
                 onClick={() => toggleChartStyle('line')}
                 title="Line Chart"
-                className={`p-1.5 rounded transition-all cursor-pointer ${
-                  chartStyle === 'line' ? 'bg-white/15 text-white' : 'text-gray-400 hover:text-white'
-                }`}
+                className={`p-1.5 rounded transition-all cursor-pointer ${chartStyle === 'line' ? 'bg-white/15 text-white' : 'text-gray-400 hover:text-white'
+                  }`}
               >
                 <LineIcon className="w-4 h-4" />
               </button>
@@ -425,9 +422,8 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
             <div className="hidden lg:flex items-center gap-1 pl-2 border-l border-white/10 shrink-0">
               <button
                 onClick={toggleSMA}
-                className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-all cursor-pointer ${
-                  showSMA ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'text-gray-400 hover:text-white'
-                }`}
+                className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-all cursor-pointer ${showSMA ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'text-gray-400 hover:text-white'
+                  }`}
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span>SMA (7)</span>
@@ -435,9 +431,8 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
 
               <button
                 onClick={toggleVolume}
-                className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-all cursor-pointer ${
-                  showVolume ? 'bg-teal-500/20 text-teal-400 border border-teal-500/30' : 'text-gray-400 hover:text-white'
-                }`}
+                className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-all cursor-pointer ${showVolume ? 'bg-teal-500/20 text-teal-400 border border-teal-500/30' : 'text-gray-400 hover:text-white'
+                  }`}
               >
                 <Volume2 className="w-3.5 h-3.5" />
                 <span>Volume</span>
@@ -450,10 +445,10 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
             <button
               onClick={() => {
                 if (!document.fullscreenElement) {
-                  document.documentElement.requestFullscreen().catch(() => {});
+                  document.documentElement.requestFullscreen().catch(() => { });
                   setIsFullscreen(true);
                 } else {
-                  document.exitFullscreen().catch(() => {});
+                  document.exitFullscreen().catch(() => { });
                   setIsFullscreen(false);
                 }
               }}
@@ -523,11 +518,10 @@ export const AdvancedTradingModal: React.FC<AdvancedTradingModalProps> = ({
                 key={tool.id}
                 onClick={() => setActiveDrawingTool(tool.id)}
                 title={tool.title}
-                className={`p-2 rounded-lg transition-all ${
-                  activeDrawingTool === tool.id
+                className={`p-2 rounded-lg transition-all ${activeDrawingTool === tool.id
                     ? 'bg-[#3E4FFF] text-white shadow-md'
                     : 'hover:text-white hover:bg-white/5'
-                }`}
+                  }`}
               >
                 <tool.icon className="w-4 h-4" />
               </button>

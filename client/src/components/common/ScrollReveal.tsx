@@ -6,7 +6,7 @@ interface ScrollRevealProps {
   delay?: number; // Delay in milliseconds (e.g., for stagger)
   direction?: 'up' | 'down' | 'left' | 'right' | 'none';
   distance?: number; // Translate offset in pixels (default: 24)
-  duration?: number; // Duration in ms (default: 650)
+  duration?: number; // Duration in ms (default: 650)  the time that it take 
   threshold?: number; // Visibility trigger ratio (default: 0.12)
   once?: boolean; // Only animate once (default: true)
 }

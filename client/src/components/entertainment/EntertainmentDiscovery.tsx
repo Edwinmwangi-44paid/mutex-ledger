@@ -254,7 +254,7 @@ export const EntertainmentDiscovery: React.FC<EntertainmentDiscoveryProps> = ({ 
   const rawPopularMovies = hub.popular_movies || [];
   const rawSeries = hub.popular_series || [];
 
-  // Client-side filtering across categories and genres
+  // Client-side filtering across categories and genres for different genres
   const filterMediaList = (list: any[]) => {
     return list.filter((item: any) => {
       // Type filter
@@ -301,7 +301,7 @@ export const EntertainmentDiscovery: React.FC<EntertainmentDiscoveryProps> = ({ 
             ) : null}
           </div>
 
-          {/* Type Segment Filter: All / Movies / Series */}
+          {/* Type Segment Filter: All / Movies / Series / short films */}
           <div className="flex items-center gap-1 p-1 bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08] rounded-xl shrink-0">
             {[
               { id: 'all', label: 'All Titles', icon: Clapperboard },
@@ -313,11 +313,10 @@ export const EntertainmentDiscovery: React.FC<EntertainmentDiscoveryProps> = ({ 
                 <button
                   key={t.id}
                   onClick={() => setSelectedType(t.id as any)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    selectedType === t.id
-                      ? 'bg-rose-600 text-white shadow-sm font-bold'
-                      : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white'
-                  }`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${selectedType === t.id
+                    ? 'bg-rose-600 text-white shadow-sm font-bold'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white'
+                    }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{t.label}</span>
@@ -337,11 +336,10 @@ export const EntertainmentDiscovery: React.FC<EntertainmentDiscoveryProps> = ({ 
             <button
               key={g}
               onClick={() => setSelectedGenre(g)}
-              className={`whitespace-nowrap px-3 py-1 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-                selectedGenre.toLowerCase() === g.toLowerCase()
-                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-bold'
-                  : 'bg-black/[0.02] dark:bg-white/[0.03] text-gray-600 dark:text-gray-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.06] border border-black/[0.05] dark:border-white/[0.05]'
-              }`}
+              className={`whitespace-nowrap px-3 py-1 rounded-xl text-xs font-medium transition-all cursor-pointer ${selectedGenre.toLowerCase() === g.toLowerCase()
+                ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-bold'
+                : 'bg-black/[0.02] dark:bg-white/[0.03] text-gray-600 dark:text-gray-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.06] border border-black/[0.05] dark:border-white/[0.05]'
+                }`}
             >
               {g}
             </button>
@@ -413,201 +411,201 @@ export const EntertainmentDiscovery: React.FC<EntertainmentDiscoveryProps> = ({ 
         </div>
       ) : (
         <>
-      {/* Cinematic Hero Spotlight Banner (Inspired by Cinestream) - Micro-1 Polished */}
-      {hero && (
-        <div className="relative rounded-3xl overflow-hidden min-h-[460px] flex items-end p-6 md:p-12 micro-card border border-black/[0.08] dark:border-white/[0.08] shadow-2xl group">
-          {/* Background Image with Cinematic Vignette Overlay */}
-          <img
-            src={hero.backdrop}
-            alt={hero.title}
-            className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.75] dark:brightness-[0.65] contrast-[1.05] group-hover:scale-105 transition-transform duration-700 ease-out"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 dark:from-[#080A0E] dark:via-[#080A0E]/70 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/60 dark:from-[#080A0E] dark:via-[#080A0E]/50 to-transparent" />
+          {/* Cinematic Hero Spotlight Banner (Inspired by Cinestream) - Micro-1 Polished */}
+          {hero && (
+            <div className="relative rounded-3xl overflow-hidden min-h-[460px] flex items-end p-6 md:p-12 micro-card border border-black/[0.08] dark:border-white/[0.08] shadow-2xl group">
+              {/* Background Image with Cinematic Vignette Overlay */}
+              <img
+                src={hero.backdrop}
+                alt={hero.title}
+                className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.75] dark:brightness-[0.65] contrast-[1.05] group-hover:scale-105 transition-transform duration-700 ease-out"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 dark:from-[#080A0E] dark:via-[#080A0E]/70 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-white via-white/60 dark:from-[#080A0E] dark:via-[#080A0E]/50 to-transparent" />
 
-          {/* Hero Content */}
-          <div className="relative z-10 max-w-2xl space-y-4">
-            <div className="flex items-center gap-3">
-              <span className="px-2.5 py-0.5 rounded-lg bg-rose-600 font-extrabold text-[10px] text-white uppercase tracking-wider font-mono shadow-sm">
-                {hero.type}
-              </span>
-              <span className="text-xs text-gray-700 dark:text-gray-300 font-semibold font-mono">{hero.year}</span>
-              <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400 text-xs font-bold font-mono">
-                <Star className="w-3.5 h-3.5 fill-amber-500 dark:fill-amber-400" />
-                <span>{hero.rating}</span>
-              </div>
-            </div>
-
-            <h1 className="text-4xl md:text-6xl font-black text-gray-950 dark:text-white tracking-tight uppercase leading-none">
-              {hero.title}
-            </h1>
-
-            <p className="text-xs md:text-sm text-gray-700 dark:text-gray-300 line-clamp-3 leading-relaxed">
-              {hero.synopsis}
-            </p>
-
-            {/* Action Buttons */}
-            <div className="flex items-center gap-3 pt-2">
-              <a
-                href={hero.trailer_url}
-                target="_blank"
-                rel="noreferrer"
-                className="px-6 py-2.5 rounded-xl bg-gray-950 dark:bg-white hover:bg-black dark:hover:bg-gray-200 text-white dark:text-black font-bold text-xs flex items-center gap-2 shadow-xl transition-transform active:scale-95"
-              >
-                <Play className="w-4 h-4 fill-white dark:fill-black" />
-                <span>Watch Trailer</span>
-              </a>
-
-              <button
-                onClick={() => handleOpenDetails(hero.id)}
-                className="px-5 py-2.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/20 backdrop-blur-md text-gray-900 dark:text-white font-semibold text-xs flex items-center gap-2 transition-all border border-black/10 dark:border-white/10"
-              >
-                <Info className="w-4 h-4" />
-                <span>More Info</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Trending This Week Section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="space-y-0.5">
-            <div className="text-[11px] font-bold text-rose-500 uppercase tracking-widest flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>Trending</span>
-            </div>
-            <h2 className="text-xl md:text-2xl font-black text-gray-950 dark:text-white">Trending This Week</h2>
-          </div>
-          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">All Regional Providers</span>
-        </div>
-
-        {/* Horizontal Poster Carousel */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-          {trending.map((item: any) => (
-            <div
-              key={item.id}
-              onClick={() => handleOpenDetails(item.id)}
-              className="group cursor-pointer space-y-2 relative"
-            >
-              <div className="relative aspect-[2/3] rounded-2xl overflow-hidden bg-black/[0.04] dark:bg-[#161B26] border border-black/[0.08] dark:border-[#232A3B] group-hover:border-rose-500/50 shadow-md transition-all group-hover:scale-[1.03]">
-                <img
-                  src={item.poster}
-                  alt={item.title}
-                  className="w-full h-full object-cover object-center group-hover:brightness-105 transition-all"
-                />
-                <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-bold text-amber-400 flex items-center gap-1">
-                  <Star className="w-3 h-3 fill-amber-400" />
-                  <span>{item.rating}</span>
+              {/* Hero Content */}
+              <div className="relative z-10 max-w-2xl space-y-4">
+                <div className="flex items-center gap-3">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-rose-600 font-extrabold text-[10px] text-white uppercase tracking-wider font-mono shadow-sm">
+                    {hero.type}
+                  </span>
+                  <span className="text-xs text-gray-700 dark:text-gray-300 font-semibold font-mono">{hero.year}</span>
+                  <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400 text-xs font-bold font-mono">
+                    <Star className="w-3.5 h-3.5 fill-amber-500 dark:fill-amber-400" />
+                    <span>{hero.rating}</span>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <h4 className="text-xs font-bold text-gray-900 dark:text-gray-100 group-hover:text-rose-500 dark:group-hover:text-rose-400 transition-colors truncate">
-                  {item.title}
-                </h4>
-                <div className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                  <span>{item.year}</span>
-                  <span>•</span>
-                  <span>{item.genres[0]}</span>
+                <h1 className="text-4xl md:text-6xl font-black text-gray-950 dark:text-white tracking-tight uppercase leading-none">
+                  {hero.title}
+                </h1>
+
+                <p className="text-xs md:text-sm text-gray-700 dark:text-gray-300 line-clamp-3 leading-relaxed">
+                  {hero.synopsis}
+                </p>
+
+                {/* Action Buttons */}
+                <div className="flex items-center gap-3 pt-2">
+                  <a
+                    href={hero.trailer_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-6 py-2.5 rounded-xl bg-gray-950 dark:bg-white hover:bg-black dark:hover:bg-gray-200 text-white dark:text-black font-bold text-xs flex items-center gap-2 shadow-xl transition-transform active:scale-95"
+                  >
+                    <Play className="w-4 h-4 fill-white dark:fill-black" />
+                    <span>Watch Trailer</span>
+                  </a>
+
+                  <button
+                    onClick={() => handleOpenDetails(hero.id)}
+                    className="px-5 py-2.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/20 backdrop-blur-md text-gray-900 dark:text-white font-semibold text-xs flex items-center gap-2 transition-all border border-black/10 dark:border-white/10"
+                  >
+                    <Info className="w-4 h-4" />
+                    <span>More Info</span>
+                  </button>
                 </div>
               </div>
             </div>
-          ))}
-        </div>
-      </div>
+          )}
 
-      {/* Television Series & Shows */}
-      {series.length > 0 && (
-        <div className="space-y-4">
-          <div className="space-y-0.5">
-            <div className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-widest flex items-center gap-1.5">
-              <Tv className="w-3.5 h-3.5" />
-              <span>Critically Acclaimed</span>
+          {/* Trending This Week Section */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <div className="text-[11px] font-bold text-rose-500 uppercase tracking-widest flex items-center gap-1.5">
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  <span>Trending</span>
+                </div>
+                <h2 className="text-xl md:text-2xl font-black text-gray-950 dark:text-white">Trending This Week</h2>
+              </div>
+              <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">All Regional Providers</span>
             </div>
-            <h2 className="text-xl md:text-2xl font-black text-gray-950 dark:text-white">Popular Television Series</h2>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {series.map((item: any) => (
-              <div
-                key={item.id}
-                onClick={() => handleOpenDetails(item.id)}
-                className="p-4 rounded-2xl micro-card border border-black/[0.08] dark:border-[#212736] hover:border-cyan-500/40 transition-all cursor-pointer flex gap-4 items-center group shadow-sm"
-              >
-                <img
-                  src={item.poster}
-                  alt={item.title}
-                  className="w-20 h-28 rounded-xl object-cover shrink-0 shadow-sm"
-                />
-                <div className="space-y-1.5 flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase">
-                      {item.seasons_count} Seasons
-                    </span>
-                    <div className="flex items-center gap-1 text-[11px] text-amber-500 dark:text-amber-400 font-semibold">
-                      <Star className="w-3 h-3 fill-amber-500 dark:fill-amber-400" />
+            {/* Horizontal Poster Carousel */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+              {trending.map((item: any) => (
+                <div
+                  key={item.id}
+                  onClick={() => handleOpenDetails(item.id)}
+                  className="group cursor-pointer space-y-2 relative"
+                >
+                  <div className="relative aspect-[2/3] rounded-2xl overflow-hidden bg-black/[0.04] dark:bg-[#161B26] border border-black/[0.08] dark:border-[#232A3B] group-hover:border-rose-500/50 shadow-md transition-all group-hover:scale-[1.03]">
+                    <img
+                      src={item.poster}
+                      alt={item.title}
+                      className="w-full h-full object-cover object-center group-hover:brightness-105 transition-all"
+                    />
+                    <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                      <Star className="w-3 h-3 fill-amber-400" />
                       <span>{item.rating}</span>
                     </div>
                   </div>
-                  <h3 className="text-base font-bold text-gray-950 dark:text-white group-hover:text-cyan-500 dark:group-hover:text-cyan-300 transition-colors truncate">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2">{item.synopsis}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {/* Top Rated & Popular Movies Grid */}
-      {popularMovies.length > 0 && (
-        <div className="space-y-4">
-          <div className="space-y-0.5">
-            <div className="text-[11px] font-bold text-rose-500 uppercase tracking-widest flex items-center gap-1.5">
-              <Film className="w-3.5 h-3.5" />
-              <span>Must Watch</span>
+                  <div>
+                    <h4 className="text-xs font-bold text-gray-900 dark:text-gray-100 group-hover:text-rose-500 dark:group-hover:text-rose-400 transition-colors truncate">
+                      {item.title}
+                    </h4>
+                    <div className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+                      <span>{item.year}</span>
+                      <span>•</span>
+                      <span>{item.genres[0]}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-            <h2 className="text-xl md:text-2xl font-black text-gray-950 dark:text-white">Top Rated Movies</h2>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {popularMovies.map((item: any) => (
-              <div
-                key={item.id}
-                onClick={() => handleOpenDetails(item.id)}
-                className="group cursor-pointer space-y-2 relative"
-              >
-                <div className="relative aspect-[2/3] rounded-2xl overflow-hidden bg-black/[0.04] dark:bg-[#161B26] border border-black/[0.08] dark:border-[#232A3B] group-hover:border-rose-500/50 shadow-md transition-all group-hover:scale-[1.03]">
-                  <img
-                    src={item.poster}
-                    alt={item.title}
-                    className="w-full h-full object-cover object-center group-hover:brightness-105 transition-all"
-                  />
-                  <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-bold text-amber-400 flex items-center gap-1">
-                    <Star className="w-3 h-3 fill-amber-400" />
-                    <span>{item.rating}</span>
-                  </div>
+          {/* Television Series & Shows */}
+          {series.length > 0 && (
+            <div className="space-y-4">
+              <div className="space-y-0.5">
+                <div className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-widest flex items-center gap-1.5">
+                  <Tv className="w-3.5 h-3.5" />
+                  <span>Critically Acclaimed</span>
                 </div>
-
-                <div>
-                  <h4 className="text-xs font-bold text-gray-900 dark:text-gray-100 group-hover:text-rose-500 dark:group-hover:text-rose-400 transition-colors truncate">
-                    {item.title}
-                  </h4>
-                  <div className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                    <span>{item.year}</span>
-                    <span>•</span>
-                    <span>{item.genres?.[0] || 'Movie'}</span>
-                  </div>
-                </div>
+                <h2 className="text-xl md:text-2xl font-black text-gray-950 dark:text-white">Popular Television Series</h2>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
-      </>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {series.map((item: any) => (
+                  <div
+                    key={item.id}
+                    onClick={() => handleOpenDetails(item.id)}
+                    className="p-4 rounded-2xl micro-card border border-black/[0.08] dark:border-[#212736] hover:border-cyan-500/40 transition-all cursor-pointer flex gap-4 items-center group shadow-sm"
+                  >
+                    <img
+                      src={item.poster}
+                      alt={item.title}
+                      className="w-20 h-28 rounded-xl object-cover shrink-0 shadow-sm"
+                    />
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase">
+                          {item.seasons_count} Seasons
+                        </span>
+                        <div className="flex items-center gap-1 text-[11px] text-amber-500 dark:text-amber-400 font-semibold">
+                          <Star className="w-3 h-3 fill-amber-500 dark:fill-amber-400" />
+                          <span>{item.rating}</span>
+                        </div>
+                      </div>
+                      <h3 className="text-base font-bold text-gray-950 dark:text-white group-hover:text-cyan-500 dark:group-hover:text-cyan-300 transition-colors truncate">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2">{item.synopsis}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Top Rated & Popular Movies Grid */}
+          {popularMovies.length > 0 && (
+            <div className="space-y-4">
+              <div className="space-y-0.5">
+                <div className="text-[11px] font-bold text-rose-500 uppercase tracking-widest flex items-center gap-1.5">
+                  <Film className="w-3.5 h-3.5" />
+                  <span>Must Watch</span>
+                </div>
+                <h2 className="text-xl md:text-2xl font-black text-gray-950 dark:text-white">Top Rated Movies</h2>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                {popularMovies.map((item: any) => (
+                  <div
+                    key={item.id}
+                    onClick={() => handleOpenDetails(item.id)}
+                    className="group cursor-pointer space-y-2 relative"
+                  >
+                    <div className="relative aspect-[2/3] rounded-2xl overflow-hidden bg-black/[0.04] dark:bg-[#161B26] border border-black/[0.08] dark:border-[#232A3B] group-hover:border-rose-500/50 shadow-md transition-all group-hover:scale-[1.03]">
+                      <img
+                        src={item.poster}
+                        alt={item.title}
+                        className="w-full h-full object-cover object-center group-hover:brightness-105 transition-all"
+                      />
+                      <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                        <Star className="w-3 h-3 fill-amber-400" />
+                        <span>{item.rating}</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="text-xs font-bold text-gray-900 dark:text-gray-100 group-hover:text-rose-500 dark:group-hover:text-rose-400 transition-colors truncate">
+                        {item.title}
+                      </h4>
+                      <div className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+                        <span>{item.year}</span>
+                        <span>•</span>
+                        <span>{item.genres?.[0] || 'Movie'}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* MEDIA DETAILS MODAL (STREAMING PROVIDERS & CAST) */}
@@ -750,20 +748,18 @@ export const EntertainmentDiscovery: React.FC<EntertainmentDiscoveryProps> = ({ 
                   className={`flex items-start gap-2.5 ${msg.sender === 'user' ? 'flex-row-reverse' : ''}`}
                 >
                   <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs ${
-                      msg.sender === 'user'
-                        ? 'bg-gray-800 text-white dark:bg-gray-200 dark:text-black'
-                        : 'bg-gradient-to-tr from-rose-500 to-indigo-600 text-white shadow-sm'
-                    }`}
+                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs ${msg.sender === 'user'
+                      ? 'bg-gray-800 text-white dark:bg-gray-200 dark:text-black'
+                      : 'bg-gradient-to-tr from-rose-500 to-indigo-600 text-white shadow-sm'
+                      }`}
                   >
                     {msg.sender === 'user' ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
                   </div>
                   <div
-                    className={`max-w-[80%] rounded-2xl p-3 text-xs leading-relaxed ${
-                      msg.sender === 'user'
-                        ? 'bg-rose-500 text-white rounded-tr-none'
-                        : 'bg-black/[0.04] dark:bg-white/[0.04] text-gray-900 dark:text-gray-100 border border-black/[0.06] dark:border-white/[0.06] rounded-tl-none'
-                    }`}
+                    className={`max-w-[80%] rounded-2xl p-3 text-xs leading-relaxed ${msg.sender === 'user'
+                      ? 'bg-rose-500 text-white rounded-tr-none'
+                      : 'bg-black/[0.04] dark:bg-white/[0.04] text-gray-900 dark:text-gray-100 border border-black/[0.06] dark:border-white/[0.06] rounded-tl-none'
+                      }`}
                   >
                     <p>{msg.text}</p>
                     <span className="block text-[9px] text-gray-400 mt-1 text-right font-mono">
