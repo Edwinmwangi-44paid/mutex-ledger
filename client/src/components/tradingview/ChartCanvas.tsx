@@ -781,32 +781,54 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         ctx.lineTo(ctx.canvas.width, pts[0].y);
         ctx.stroke();
       } else if (item.tool === 'fibonacci' && pts.length >= 2) {
-        const topY = Math.min(pts[0].y, pts[1].y);
-        const bottomY = Math.max(pts[0].y, pts[1].y);
-        const height = bottomY - topY;
+        const y0 = pts[0].y;
+        const y1 = pts[1].y;
+        const span = y1 - y0;
         const leftX = Math.min(pts[0].x, pts[1].x);
-        const rightX = Math.max(pts[0].x, pts[1].x) + 200;
+        const rawRightX = Math.max(pts[0].x, pts[1].x);
+        const rightX = Math.max(rawRightX, leftX + 120);
 
         const levels = [
-          { level: '0.0%', pct: 0, color: '#787B86' },
-          { level: '23.6%', pct: 0.236, color: '#F23645' },
-          { level: '38.2%', pct: 0.382, color: '#FF9800' },
-          { level: '50.0%', pct: 0.5, color: '#089981' },
-          { level: '61.8%', pct: 0.618, color: '#2962FF' },
-          { level: '100.0%', pct: 1.0, color: '#787B86' },
+          { label: '0', pct: 0, color: '#787B86', fill: 'rgba(120, 123, 134, 0.08)' },
+          { label: '0.236', pct: 0.236, color: '#F23645', fill: 'rgba(242, 54, 69, 0.08)' },
+          { label: '0.382', pct: 0.382, color: '#FF9800', fill: 'rgba(255, 152, 0, 0.08)' },
+          { label: '0.5', pct: 0.5, color: '#089981', fill: 'rgba(8, 153, 129, 0.08)' },
+          { label: '0.618', pct: 0.618, color: '#00BCD4', fill: 'rgba(0, 188, 212, 0.08)' },
+          { label: '0.786', pct: 0.786, color: '#2962FF', fill: 'rgba(41, 98, 255, 0.08)' },
+          { label: '1', pct: 1.0, color: '#787B86', fill: 'rgba(120, 123, 134, 0.08)' },
         ];
 
+        // Shaded bands between consecutive levels
+        for (let i = 0; i < levels.length - 1; i++) {
+          const yA = y0 + span * levels[i].pct;
+          const yB = y0 + span * levels[i + 1].pct;
+          ctx.fillStyle = levels[i + 1].fill;
+          ctx.fillRect(leftX, Math.min(yA, yB), rightX - leftX, Math.abs(yB - yA));
+        }
+
+        // Diagonal dashed anchor line between start and end points
+        ctx.strokeStyle = '#787B86';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.lineTo(pts[1].x, pts[1].y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Horizontal Fib levels + price labels
         levels.forEach((lvl) => {
-          const y = topY + height * lvl.pct;
+          const y = y0 + span * lvl.pct;
           ctx.strokeStyle = lvl.color;
           ctx.beginPath();
           ctx.moveTo(leftX, y);
           ctx.lineTo(rightX, y);
           ctx.stroke();
 
+          const price = mainSeriesRef.current?.coordinateToPrice(y);
+          const priceText = typeof price === 'number' ? ` (${price.toFixed(2)})` : '';
           ctx.fillStyle = lvl.color;
           ctx.font = '10px monospace';
-          ctx.fillText(`Fib ${lvl.level}`, rightX - 60, y - 3);
+          ctx.fillText(`${lvl.label}${priceText}`, leftX + 4, y - 3);
         });
       } else if (item.tool === 'brush') {
         ctx.strokeStyle = '#FF9800';
@@ -817,7 +839,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         });
         ctx.stroke();
       } else if (item.tool === 'text' && pts.length >= 1) {
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#ffffff' : '#0f172a';
         ctx.font = '12px sans-serif';
         ctx.fillText(item.text || 'Annotation Note', pts[0].x, pts[0].y);
       } else if (item.tool === 'long_position' && pts.length >= 2) {
