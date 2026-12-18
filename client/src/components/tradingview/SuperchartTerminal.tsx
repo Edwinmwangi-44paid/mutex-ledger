@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { TopToolbar } from './TopToolbar';
 import { DrawingSidebar } from './DrawingSidebar';
 import { ChartCanvas, ChartCanvasHandle } from './ChartCanvas';
@@ -24,8 +25,17 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
   initialSymbol = 'BTCUSD',
   onExit,
 }) => {
-  const [currentSymbol, setCurrentSymbol] = useState<string>(initialSymbol);
-  const [timeframe, setTimeframe] = useState<TimeframeId>('1h');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [currentSymbol, setCurrentSymbol] = useState<string>(
+    () => searchParams.get('symbol') || initialSymbol
+  );
+  const [timeframe, setTimeframe] = useState<TimeframeId>(
+    () => (searchParams.get('tf') as TimeframeId) || '1h'
+  );
+
+  useEffect(() => {
+    setSearchParams({ symbol: currentSymbol, tf: timeframe }, { replace: true });
+  }, [currentSymbol, timeframe, setSearchParams]);
   const [chartStyle, setChartStyle] = useState<ChartStyleType>('candles');
   const [activeDrawingTool, setActiveDrawingTool] = useState<DrawingToolId>('cursor');
   const [drawings, setDrawings] = useState<DrawingItem[]>([]);
