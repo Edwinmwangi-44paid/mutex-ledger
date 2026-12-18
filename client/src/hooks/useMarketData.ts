@@ -64,13 +64,72 @@ export function useMarketData(symbol: string, interval: string) {
   const [error, setError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
+  const isLoadingHistoryRef = useRef(false);
+  const hasMoreHistoryRef = useRef(true);
+  const candlesRef = useRef<CandlePoint[]>([]);
+  candlesRef.current = candles;
 
   const retry = useCallback(() => {
     setReloadNonce((n) => n + 1);
   }, []);
 
+  const loadMoreHistory = useCallback(async () => {
+    const upper = symbol.toUpperCase();
+    const binancePair = BINANCE_PAIR_MAP[upper];
+    const binanceInterval = BINANCE_INTERVAL_MAP[interval] || '1h';
+    const current = candlesRef.current;
+
+    if (!binancePair || isLoadingHistoryRef.current || !hasMoreHistoryRef.current || current.length === 0) {
+      return;
+    }
+
+    isLoadingHistoryRef.current = true;
+    try {
+      const oldestTimeMs = current[0].time * 1000 - 1;
+      const res = await fetch(
+        `https://api.binance.com/api/v3/klines?symbol=${binancePair}&interval=${binanceInterval}&limit=500&endTime=${oldestTimeMs}`
+      );
+      if (!res.ok) return;
+      const raw: any[] = await res.json();
+      if (!raw || raw.length === 0) {
+        hasMoreHistoryRef.current = false;
+        return;
+      }
+
+      const olderCandles: CandlePoint[] = raw.map((k) => ({
+        time: Math.floor(k[0] / 1000),
+        open: parseFloat(k[1]),
+        high: parseFloat(k[2]),
+        low: parseFloat(k[3]),
+        close: parseFloat(k[4]),
+      }));
+      const olderVolumes: VolumePoint[] = raw.map((k) => {
+        const open = parseFloat(k[1]);
+        const close = parseFloat(k[4]);
+        return {
+          time: Math.floor(k[0] / 1000),
+          value: parseFloat(k[5]),
+          color: close >= open ? 'rgba(8, 153, 129, 0.5)' : 'rgba(242, 54, 69, 0.5)',
+        };
+      });
+
+      setCandles((prev) => {
+        const merged = [...olderCandles, ...prev];
+        setEma20(calculateEMA(merged, 20));
+        return merged;
+      });
+      setVolumes((prev) => [...olderVolumes, ...prev]);
+    } catch {
+      /* ignore transient backfill error */
+    } finally {
+      isLoadingHistoryRef.current = false;
+    }
+  }, [symbol, interval]);
+
   useEffect(() => {
     let cancelled = false;
+    hasMoreHistoryRef.current = true;
+    isLoadingHistoryRef.current = false;
     if (wsRef.current) {
       wsRef.current.close();
       wsRef.current = null;
@@ -227,5 +286,6 @@ export function useMarketData(symbol: string, interval: string) {
     wsStatus,
     error,
     retry,
+    loadMoreHistory,
   };
 }
