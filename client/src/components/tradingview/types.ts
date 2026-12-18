@@ -21,6 +21,7 @@ export interface Point {
   y: number;
   price?: number;
   time?: number;
+  logical?: number;
 }
 
 export interface DrawingItem {

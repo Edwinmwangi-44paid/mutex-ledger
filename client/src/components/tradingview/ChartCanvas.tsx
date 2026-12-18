@@ -725,20 +725,27 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
 
     const toChartPoint = (x: number, y: number): Point => {
       const timeVal = chartRef.current?.timeScale().coordinateToTime(x);
+      const logicalVal = chartRef.current?.timeScale().coordinateToLogical(x);
       const priceVal = mainSeriesRef.current?.coordinateToPrice(y);
       return {
         x,
         y,
         time: typeof timeVal === 'number' ? timeVal : undefined,
+        logical: typeof logicalVal === 'number' ? logicalVal : undefined,
         price: typeof priceVal === 'number' ? priceVal : undefined,
       };
     };
 
     const resolvePoint = (p: Point): { x: number; y: number } => {
-      const rx =
-        p.time !== undefined
+      const rxFromLogical =
+        p.logical !== undefined
+          ? chartRef.current?.timeScale().logicalToCoordinate(p.logical as any)
+          : null;
+      const rxFromTime =
+        rxFromLogical === null && p.time !== undefined
           ? chartRef.current?.timeScale().timeToCoordinate(p.time as Time)
           : null;
+      const rx = rxFromLogical ?? rxFromTime;
       const ry =
         p.price !== undefined
           ? mainSeriesRef.current?.priceToCoordinate(p.price)
@@ -915,7 +922,9 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     useEffect(() => {
       const chart = chartRef.current;
       if (!chart) return;
-      const onRangeChange = () => drawOverlay();
+      const onRangeChange = () => {
+        requestAnimationFrame(() => drawOverlay());
+      };
       chart.timeScale().subscribeVisibleLogicalRangeChange(onRangeChange);
       return () => {
         chart.timeScale().unsubscribeVisibleLogicalRangeChange(onRangeChange);
