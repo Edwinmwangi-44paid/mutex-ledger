@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Bookmark,
   Bell,
@@ -118,6 +118,42 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({// reac watch pro
   const [addTickerInput, setAddTickerInput] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [symbolCategory, setSymbolCategory] = useState<'All' | 'Crypto' | 'Forex' | 'Stocks' | 'Commodities' | 'Indices'>('All');
+  const [finnhubResults, setFinnhubResults] = useState<Array<{ symbol: string; name: string; type: string; exchange: string }>>([]);
+  const [isSearchingFinnhub, setIsSearchingFinnhub] = useState(false);
+
+  useEffect(() => {
+    const q = addTickerInput.trim();
+    const apiKey = import.meta.env.VITE_FINNHUB_API_KEY;
+    if (!showAddModal || q.length < 2 || !apiKey) {
+      setFinnhubResults([]);
+      return;
+    }
+
+    const timer = window.setTimeout(async () => {
+      setIsSearchingFinnhub(true);
+      try {
+        const res = await fetch(
+          `https://finnhub.io/api/v1/search?q=${encodeURIComponent(q)}&token=${apiKey}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const mapped = (data.result || []).slice(0, 20).map((r: any) => ({
+            symbol: r.displaySymbol || r.symbol,
+            name: r.description || r.symbol,
+            type: r.type || 'Stocks',
+            exchange: r.symbol?.includes(':') ? r.symbol.split(':')[0] : 'FINNHUB',
+          }));
+          setFinnhubResults(mapped);
+        }
+      } catch {
+        /* ignore */
+      } finally {
+        setIsSearchingFinnhub(false);
+      }
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [addTickerInput, showAddModal]);
 
   const tabs: Array<{ id: 'watchlist' | 'alerts' | 'objects' | 'data'; icon: React.FC<{ className?: string }>; title: string }> = [
     { id: 'watchlist', icon: Bookmark, title: 'Watchlist, details and news' },
@@ -557,6 +593,53 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({// reac watch pro
                     </div>
                   );
                 })}
+
+              {isSearchingFinnhub && (
+                <div className="px-4 py-2 text-xs text-slate-400 font-mono">
+                  Searching Finnhub global symbols...
+                </div>
+              )}
+
+              {finnhubResults.map((item) => {
+                const alreadyAdded = watchlist.some((w) => w.symbol === item.symbol);
+                return (
+                  <div
+                    key={`fh-${item.symbol}-${item.name}`}
+                    onClick={() => {
+                      if (!alreadyAdded) onAddToWatchlist(item.symbol);
+                      onSelectSymbol(item.symbol);
+                      setAddTickerInput('');
+                      setShowAddModal(false);
+                    }}
+                    className="px-4 py-2.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-[#131722] cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-full bg-[#2962FF]/10 flex items-center justify-center text-[10px] font-bold text-[#2962FF] shrink-0">
+                        {item.symbol.slice(0, 3)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-slate-900 dark:text-white">{item.symbol}</div>
+                        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#787B86] truncate">
+                          <span>{item.name}</span>
+                          <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-[#2A2E39] text-[9px] uppercase font-mono">
+                            {item.type}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="text-[11px] font-mono text-slate-400 dark:text-[#787B86]">
+                        {item.exchange}
+                      </span>
+                      {alreadyAdded ? (
+                        <Check className="w-4 h-4 text-[#089981]" />
+                      ) : (
+                        <Plus className="w-4 h-4 text-slate-500 dark:text-[#787B86]" />
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
 
               {addTickerInput.trim() && (
                 <div
