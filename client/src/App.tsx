@@ -20,6 +20,9 @@ const API_BASE = rawApiUrl
   : 'http://127.0.0.1:8000/api/v1';
 
 
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+const LAST_ACTIVITY_KEY = 'pesaflip_last_activity';
+
 export const App: React.FC = () => {
   const [isDark, setIsDark] = useState<boolean>(() => {
     const saved = localStorage.getItem('pesaflip_theme');
@@ -39,10 +42,19 @@ export const App: React.FC = () => {
 
   const toggleTheme = () => setIsDark((prev) => !prev);
 
+  const [sessionExpiredNotice, setSessionExpiredNotice] = useState(false);
+
   const [session, setSession] = useState<AuthSession | null>(() => {
     try {
       const saved = localStorage.getItem('pesaflip_auth_session');
-      return saved ? JSON.parse(saved) : null;
+      if (!saved) return null;
+      const lastActivity = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || '0');
+      if (lastActivity && Date.now() - lastActivity >= IDLE_TIMEOUT_MS) {
+        localStorage.removeItem('pesaflip_auth_session');
+        localStorage.removeItem(LAST_ACTIVITY_KEY);
+        return null;
+      }
+      return JSON.parse(saved);
     } catch {
       return null;
     }
@@ -54,13 +66,53 @@ export const App: React.FC = () => {
 
   const handleAuthSuccess = (newSession: AuthSession) => {
     setSession(newSession);
+    setSessionExpiredNotice(false);
     localStorage.setItem('pesaflip_auth_session', JSON.stringify(newSession));
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
   };
 
-  const handleLogout = () => {
+  const handleLogout = (expired = false) => {
     setSession(null);
     localStorage.removeItem('pesaflip_auth_session');
+    localStorage.removeItem(LAST_ACTIVITY_KEY);
+    if (expired) {
+      setSessionExpiredNotice(true);
+      navigate('/auth');
+    }
   };
+
+  // Track user activity and enforce 30-minute idle session timeout
+  useEffect(() => {
+    if (!session) return;
+
+    if (!localStorage.getItem(LAST_ACTIVITY_KEY)) {
+      localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+    }
+
+    let lastWrite = 0;
+    const recordActivity = () => {
+      const now = Date.now();
+      if (now - lastWrite > 5000) {
+        lastWrite = now;
+        localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+      }
+    };
+
+    const events: (keyof WindowEventMap)[] = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'];
+    events.forEach((evt) => window.addEventListener(evt, recordActivity, { passive: true }));
+
+    const interval = window.setInterval(() => {
+      const lastActivity = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || '0');
+      if (lastActivity && Date.now() - lastActivity >= IDLE_TIMEOUT_MS) {
+        handleLogout(true);
+      }
+    }, 15000);
+
+    return () => {
+      events.forEach((evt) => window.removeEventListener(evt, recordActivity));
+      window.clearInterval(interval);
+    };
+  }, [session]);
 
   // Determine if on landing page or auth page or full-bleed terminal
   const isLandingPage = location.pathname === '/' && !session;
@@ -84,11 +136,24 @@ export const App: React.FC = () => {
           <UnifiedNavbar
             userEmail={session?.user?.email}
             userName={session?.user?.username}
-            onLogout={handleLogout}
+            onLogout={() => handleLogout(false)}
             onOpenSearch={() => setIsSearchOpen(true)}
             isDark={isDark}
             onToggleTheme={toggleTheme}
           />
+        </div>
+      )}
+
+      {/* Session Expired Notification Banner */}
+      {sessionExpiredNotice && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] max-w-md w-[92%] rounded-xl border border-amber-500/40 bg-amber-500/15 backdrop-blur-md px-4 py-3 shadow-lg flex items-center justify-between gap-3 text-sm text-amber-200">
+          <span>Your login session has expired due to 30 minutes of inactivity. Please sign in again.</span>
+          <button
+            onClick={() => setSessionExpiredNotice(false)}
+            className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 transition-colors"
+          >
+            Dismiss
+          </button>
         </div>
       )}
 
