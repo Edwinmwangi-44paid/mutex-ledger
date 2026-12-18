@@ -184,6 +184,11 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       y: number;
       drawing: DrawingItem;
     } | null>(null);
+    const [textInput, setTextInput] = useState<{
+      x: number;
+      y: number;
+      value: string;
+    } | null>(null);
 
     const findDrawingAtPoint = (x: number, y: number): DrawingItem | null => {
       const threshold = 14;
@@ -782,11 +787,11 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         ctx.stroke();
       } else if (item.tool === 'fibonacci' && pts.length >= 2) {
         const y0 = pts[0].y;
-        const y1 = pts[1].y;
+        const y1 = pts[1].y;//y1
         const span = y1 - y0;
         const leftX = Math.min(pts[0].x, pts[1].x);
         const rawRightX = Math.max(pts[0].x, pts[1].x);
-        const rightX = Math.max(rawRightX, leftX + 120);
+        const rightX = Math.max(rawRightX, leftX + 120);//depends on the complexity of the Maths
 
         const levels = [
           { label: '0', pct: 0, color: '#787B86', fill: 'rgba(120, 123, 134, 0.08)' },
@@ -815,7 +820,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Horizontal Fib levels + price labels
+        // Horizontal Fib levels + price labels price range for out fibonnacci
         levels.forEach((lvl) => {
           const y = y0 + span * lvl.pct;
           ctx.strokeStyle = lvl.color;
@@ -828,7 +833,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           const priceText = typeof price === 'number' ? ` (${price.toFixed(2)})` : '';
           ctx.fillStyle = lvl.color;
           ctx.font = '10px monospace';
-          ctx.fillText(`${lvl.label}${priceText}`, leftX + 4, y - 3);
+          ctx.fillText(`${lvl.label}${priceText}`, leftX + 4, y - 3);//maths analsyis for out fib
         });
       } else if (item.tool === 'brush') {
         ctx.strokeStyle = '#FF9800';
@@ -890,6 +895,11 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
 
+      if (activeDrawingTool === 'text') {
+        setTextInput({ x, y, value: '' });
+        return;
+      }
+
       if (!isDrawing) {
         setIsDrawing(true);
         setCurrentDrawingPoints([{ x, y }]);
@@ -903,7 +913,6 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           tool: activeDrawingTool,
           points: updated,
           completed: true,
-          text: activeDrawingTool === 'text' ? prompt('Enter note text:') || 'Note' : undefined,
         });
       }
     };
@@ -1070,6 +1079,55 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           className={`absolute inset-0 z-10 ${activeDrawingTool === 'cursor' ? 'pointer-events-none' : 'cursor-crosshair'
             }`}
         />
+
+        {/* Inline Text Note Input */}
+        {textInput && (
+          <div
+            style={{ left: textInput.x, top: textInput.y }}
+            onClick={(e) => e.stopPropagation()}
+            className="absolute z-50 flex items-center gap-1.5 p-1.5 rounded-lg bg-white dark:bg-[#1E222D] border border-[#2962FF] shadow-xl"
+          >
+            <input
+              type="text"
+              autoFocus
+              value={textInput.value}
+              onChange={(e) => setTextInput({ ...textInput, value: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && textInput.value.trim()) {
+                  onDrawingComplete({
+                    id: `draw-${Date.now()}`,
+                    tool: 'text',
+                    points: [{ x: textInput.x, y: textInput.y }],
+                    completed: true,
+                    text: textInput.value.trim(),
+                  });
+                  setTextInput(null);
+                } else if (e.key === 'Escape') {
+                  setTextInput(null);
+                }
+              }}
+              placeholder="Type note & press Enter..."
+              className="w-44 px-2 py-1 text-xs bg-slate-50 dark:bg-[#131722] border border-slate-200 dark:border-[#2A2E39] rounded text-slate-900 dark:text-white outline-none"
+            />
+            <button
+              onClick={() => {
+                if (textInput.value.trim()) {
+                  onDrawingComplete({
+                    id: `draw-${Date.now()}`,
+                    tool: 'text',
+                    points: [{ x: textInput.x, y: textInput.y }],
+                    completed: true,
+                    text: textInput.value.trim(),
+                  });
+                }
+                setTextInput(null);
+              }}
+              className="px-2 py-1 rounded bg-[#2962FF] text-white text-xs font-semibold cursor-pointer"
+            >
+              Add
+            </button>
+          </div>
+        )}
 
         {/* Right-Click Context Menu for Drawings */}
         {contextMenu && (
