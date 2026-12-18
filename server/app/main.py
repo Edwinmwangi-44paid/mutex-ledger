@@ -13,7 +13,7 @@ from app.core.config import get_settings
 from app.core.database import init_db, get_session_factory
 from app.core.redis import RedisClient
 from app.core.auth import hash_password
-from app.api.v1 import wallets, ledger, auth, sports, intelligence, discovery
+from app.api.v1 import wallets, ledger, auth, sports, intelligence, discovery, market_data
 from app.models.ledger import Wallet, User
 from app.models import sports as sports_models
 from app.services.sports_service import SportsDataService
@@ -149,6 +149,7 @@ app.include_router(ledger.router, prefix=settings.API_V1_STR)
 app.include_router(sports.router, prefix=settings.API_V1_STR)
 app.include_router(intelligence.router, prefix=settings.API_V1_STR)
 app.include_router(discovery.router, prefix=settings.API_V1_STR)
+app.include_router(market_data.router, prefix=settings.API_V1_STR)
 
 # -------------------------------------------------------------
 # Fullstack Frontend Serving & Single Page App (SPA) Fallback

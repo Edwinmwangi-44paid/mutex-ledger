@@ -61,6 +61,11 @@ function calculateEMA(candles: CandlePoint[], period = 20): EmaPoint[] {
   return result;
 }
 
+const rawApiUrl = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const API_BASE = rawApiUrl
+  ? (rawApiUrl.endsWith('/api/v1') ? rawApiUrl : `${rawApiUrl}/api/v1`)
+  : 'http://127.0.0.1:8000/api/v1';
+
 export function useMarketData(symbol: string, interval: string) {
   const [candles, setCandles] = useState<CandlePoint[]>([]);
   const [volumes, setVolumes] = useState<VolumePoint[]>([]);
@@ -147,32 +152,29 @@ export function useMarketData(symbol: string, interval: string) {
       setError(null);
       try {
         const res = await fetch(
-          `https://api.binance.com/api/v3/klines?symbol=${pair}&interval=${binanceInterval}&limit=500`
+          `${API_BASE}/market/bars?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=500`
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const raw: any[] = await res.json();
+        const raw: Array<{ time: number; open: number; high: number; low: number; close: number; volume: number }> = await res.json();
         if (cancelled) return;
 
         const parsedCandles: CandlePoint[] = raw.map((k) => ({
-          time: Math.floor(k[0] / 1000),
-          open: parseFloat(k[1]),
-          high: parseFloat(k[2]),
-          low: parseFloat(k[3]),
-          close: parseFloat(k[4]),
+          time: k.time,
+          open: k.open,
+          high: k.high,
+          low: k.low,
+          close: k.close,
         }));
-        const parsedVolumes: VolumePoint[] = raw.map((k) => {
-          const open = parseFloat(k[1]);
-          const close = parseFloat(k[4]);
-          return {
-            time: Math.floor(k[0] / 1000),
-            value: parseFloat(k[5]),
-            color: close >= open ? 'rgba(8, 153, 129, 0.5)' : 'rgba(242, 54, 69, 0.5)',
-          };
-        });
+        const parsedVolumes: VolumePoint[] = raw.map((k) => ({
+          time: k.time,
+          value: k.volume,
+          color: k.close >= k.open ? 'rgba(8, 153, 129, 0.5)' : 'rgba(242, 54, 69, 0.5)',
+        }));
 
         setCandles(parsedCandles);
         setVolumes(parsedVolumes);
         setEma20(calculateEMA(parsedCandles, 20));
+        if (!binancePair) setWsStatus('OPEN');
 
         const ws = new WebSocket(
           `wss://stream.binance.com:9443/ws/${pair.toLowerCase()}@kline_${binanceInterval}`
