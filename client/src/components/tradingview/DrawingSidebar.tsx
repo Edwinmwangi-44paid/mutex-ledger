@@ -56,7 +56,7 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
 
   return (
     <div className="w-[48px] bg-white dark:bg-[#131722] border-r border-slate-200 dark:border-[#2A2E39] flex flex-col items-center py-2 justify-between text-slate-500 dark:text-[#787B86] shrink-0 select-none z-20">
-      {/* Upper drawing tool icons */}
+      {/* Upper drawing tool icons - for all upfront necessary drawing*/}
       <div className="flex flex-col items-center gap-1 w-full px-1">
         {tools.map((t) => {
           const Icon = t.icon;
@@ -65,11 +65,10 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
             <button
               key={t.id}
               onClick={() => onSelectTool(t.id)}
-              className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer relative group ${
-                isActive
+              className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer relative group ${isActive
                   ? 'bg-[#2962FF] text-white shadow-sm'
                   : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
-              }`}
+                }`}
               title={t.title}
             >
               <Icon className="w-4 h-4" />
@@ -82,16 +81,15 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
         })}
       </div>
 
-      {/* Bottom utility controls: Magnet, Lock, Hide, Trash */}
+      {/* Bottom utility controls: Magnet, Lock, Hide, Trash big markets */}
       <div className="flex flex-col items-center gap-1 w-full px-1 border-t border-slate-200 dark:border-[#2A2E39] pt-2">
         {/* Magnet Snap to OHLC */}
         <button
           onClick={onToggleMagnet}
-          className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer ${
-            magnetEnabled
+          className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer ${magnetEnabled
               ? 'bg-[#2962FF]/20 text-[#2962FF] border border-[#2962FF]/40'
               : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
-          }`}
+            }`}
           title={magnetEnabled ? 'Magnet Snap: ON' : 'Magnet Snap: OFF'}
         >
           <Magnet className="w-4 h-4" />
@@ -100,38 +98,35 @@ export const DrawingSidebar: React.FC<DrawingSidebarProps> = ({
         {/* Lock Drawings */}
         <button
           onClick={onToggleLock}
-          className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer ${
-            drawingsLocked
-              ? 'bg-[#F23645]/20 text-[#F23645] border border-[#F23645]/40'
+          className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer ${drawingsLocked
+              ? 'bg-[#F23645]/20 text-[#F23645] border border-[#F23645]/40'// the css border colours and feature
               : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
-          }`}
+            }`}
           title={drawingsLocked ? 'Unlock All Drawings' : 'Lock All Drawings'}
         >
           {drawingsLocked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
         </button>
 
-        {/* Hide / Show Drawings */}
+        {/* Hide / Show Drawings - basically all drawing in react*/}
         <button
           onClick={onToggleHide}
-          className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer ${
-            drawingsHidden
+          className={`w-9 h-9 rounded flex items-center justify-center transition-all cursor-pointer ${drawingsHidden
               ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
               : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
-          }`}
+            }`}
           title={drawingsHidden ? 'Show Drawings' : 'Hide Drawings'}
         >
           {drawingsHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
 
-        {/* Trash / Delete Drawings */}
+        {/* Trash / Delete Drawings -  all recycle bin features*/}
         <button
           onClick={onClearDrawings}
           disabled={drawingsCount === 0}
-          className={`w-9 h-9 rounded flex items-center justify-center transition-all ${
-            drawingsCount > 0
+          className={`w-9 h-9 rounded flex items-center justify-center transition-all ${drawingsCount > 0
               ? 'hover:bg-rose-500/20 hover:text-[#F23645] cursor-pointer'
-              : 'opacity-40 cursor-not-allowed'
-          }`}
+              : 'opacity-40 cursor-not-allowed'// for every drawing here on every drawing count
+            }`}
           title={`Clear all drawings (${drawingsCount})`}
         >
           <Trash2 className="w-4 h-4" />

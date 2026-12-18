@@ -57,7 +57,7 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
 
 
 async def init_db() -> None:
-    """Initialize database tables."""
+    """Initialize database tables. fastapi and postgres sql database features"""
     engine = get_engine()
     try:
         async with engine.begin() as conn:
@@ -81,7 +81,7 @@ async def init_db() -> None:
             bind=_engine,
             class_=AsyncSession,
             expire_on_commit=False,
-            autocommit=False,
+            autocommit=False,#whenever there is  change chin database will automattically save the session on the database
             autoflush=False,
         )
         async with _engine.begin() as conn:

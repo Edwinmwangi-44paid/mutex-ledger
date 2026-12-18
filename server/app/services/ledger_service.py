@@ -92,7 +92,7 @@ class LedgerService:
                     "created_at": existing_tx.created_at.isoformat(),
                     "cached": True,
                 }
-                # Store in Redis for future hits
+                # Store in Redis for future hits- necessary for caching
                 await RedisClient.set(redis_key, json.dumps(data), ex=settings.IDEMPOTENCY_LEASE_SECONDS)
                 return data
 
@@ -268,7 +268,7 @@ class LedgerService:
             # Transaction committed successfully
             elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
             
-            # Cache success in Redis
+            # Cache success in Redis  - for cache purposes
             cached_data = {
                 "id": str(tx_id),
                 "idempotency_key": idempotency_key,
@@ -499,7 +499,7 @@ class LedgerService:
         user_id: Optional[uuid.UUID] = None,
         currency: str = "USD",
     ) -> TransferResponse:
-        """Atomic withdrawal from wallet with double-entry debit record."""
+        """Atomic withdrawal from wallet with double-entry debit record.- withdrawal"""
         start_time = time.perf_counter()
         now_dt = datetime.now(timezone.utc)
         iso_str = now_dt.isoformat()

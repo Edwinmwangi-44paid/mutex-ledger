@@ -33,7 +33,7 @@ interface RightWatchlistProps {
   onToggleCollapse: () => void;
 }
 
-export const RightWatchlist: React.FC<RightWatchlistProps> = ({
+export const RightWatchlist: React.FC<RightWatchlistProps> = ({// reac watch prop character purposes
   currentSymbol,
   onSelectSymbol,
   watchlist,
@@ -57,7 +57,7 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
   const [alertTarget, setAlertTarget] = useState<string>('');
   const [showAlertForm, setShowAlertForm] = useState(false);
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = () => {// handles all the placeorders necessary
     if (!orderSide || !selectedAssetDetails) return;
     const qty = parseFloat(orderQty);
     if (!qty || qty <= 0) return;
@@ -96,7 +96,7 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
       },
       ...alerts,
     ];
-    setAlerts(next);
+    setAlerts(next);// for all local storage alerts
     localStorage.setItem('pesaflip_tv_alerts', JSON.stringify(next));
     setShowAlertForm(false);
     setAlertTarget('');
@@ -137,7 +137,7 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
                   </button>
                 </div>
 
-                {/* Table Header */}
+                {/* Table Header - this for most tables */}
                 <div className="grid grid-cols-12 px-3 py-1.5 text-[10px] uppercase font-mono text-slate-500 dark:text-[#787B86] border-b border-slate-200 dark:border-[#2A2E39]/40 bg-white dark:bg-[#131722]">
                   <span className="col-span-5">Symbol</span>
                   <span className="col-span-4 text-right">Last</span>
@@ -153,9 +153,8 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
                       <div
                         key={item.symbol}
                         onClick={() => onSelectSymbol(item.symbol)}
-                        className={`grid grid-cols-12 px-3 py-2 items-center cursor-pointer transition-colors text-xs font-mono tabular-nums ${
-                          isSelected ? 'bg-slate-200 dark:bg-[#2A2E39] text-slate-900 dark:text-white font-bold' : 'hover:bg-slate-100 dark:hover:bg-[#1E222D]'
-                        }`}
+                        className={`grid grid-cols-12 px-3 py-2 items-center cursor-pointer transition-colors text-xs font-mono tabular-nums ${isSelected ? 'bg-slate-200 dark:bg-[#2A2E39] text-slate-900 dark:text-white font-bold' : 'hover:bg-slate-100 dark:hover:bg-[#1E222D]'
+                          }`}
                       >
                         <div className="col-span-5 truncate flex flex-col">
                           <span className="text-slate-900 dark:text-white font-bold">{item.symbol}</span>
@@ -165,9 +164,8 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
                           ${item.last.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
                         </div>
                         <div
-                          className={`col-span-3 text-right font-bold flex items-center justify-end ${
-                            isPositive ? 'text-[#089981]' : 'text-[#F23645]'
-                          }`}
+                          className={`col-span-3 text-right font-bold flex items-center justify-end ${isPositive ? 'text-[#089981]' : 'text-[#F23645]'
+                            }`}
                         >
                           {isPositive ? '+' : ''}
                           {item.changePct.toFixed(2)}%
@@ -196,9 +194,8 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
                         ${selectedAssetDetails.last.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
                       </span>
                       <span
-                        className={`text-xs font-bold font-mono flex items-center ${
-                          selectedAssetDetails.changePct >= 0 ? 'text-[#089981]' : 'text-[#F23645]'
-                        }`}
+                        className={`text-xs font-bold font-mono flex items-center ${selectedAssetDetails.changePct >= 0 ? 'text-[#089981]' : 'text-[#F23645]'
+                          }`}
                       >
                         {selectedAssetDetails.changePct >= 0 ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownRight className="w-3.5 h-3.5" />}
                         {selectedAssetDetails.changePct.toFixed(2)}%
@@ -245,9 +242,8 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
                         />
                         <button
                           onClick={handlePlaceOrder}
-                          className={`flex-1 py-1 rounded text-white font-bold text-xs cursor-pointer ${
-                            orderSide === 'BUY' ? 'bg-[#089981] hover:bg-[#07806C]' : 'bg-[#F23645] hover:bg-[#D42B39]'
-                          }`}
+                          className={`flex-1 py-1 rounded text-white font-bold text-xs cursor-pointer ${orderSide === 'BUY' ? 'bg-[#089981] hover:bg-[#07806C]' : 'bg-[#F23645] hover:bg-[#D42B39]'
+                            }`}
                         >
                           Confirm {orderSide}
                         </button>
@@ -389,9 +385,8 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
                     if (collapsed) onToggleCollapse();
                   }
                 }}
-                className={`w-8 h-8 rounded flex items-center justify-center transition-all cursor-pointer relative group ${
-                  isTabActive ? 'bg-slate-100 dark:bg-[#2A2E39] text-[#2962FF]' : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
-                }`}
+                className={`w-8 h-8 rounded flex items-center justify-center transition-all cursor-pointer relative group ${isTabActive ? 'bg-slate-100 dark:bg-[#2A2E39] text-[#2962FF]' : 'hover:bg-slate-100 dark:hover:bg-slate-100 dark:bg-[#2A2E39] hover:text-slate-800 dark:text-[#D1D4DC]'
+                  }`}
                 title={tab.title}
               >
                 <Icon className="w-4 h-4" />

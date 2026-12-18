@@ -79,7 +79,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
   return (
     <div className="h-[42px] bg-white dark:bg-[#131722] border-b border-slate-200 dark:border-[#2A2E39] px-2 flex items-center justify-between text-xs text-slate-800 dark:text-[#D1D4DC] select-none z-30 relative shrink-0">
-      {/* Left section: Symbol search + Timeframe + Style + Indicators */}
+      {/* Left section: Symbol search + Timeframe + Style + Indicators + all the necessary tools  needed*/}
       <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
         {/* Symbol Search Button */}
         <button

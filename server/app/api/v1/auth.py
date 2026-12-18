@@ -64,7 +64,7 @@ async def register(
     session.add(new_user)
     await session.flush()
 
-    # Automatically instantiate default wallet with seed balance of $1,000.00
+    # Automatically instantiate default wallet with seed balance of $1,000.00  - fpr  seed
     new_wallet = Wallet(
         id=wallet_id,
         user_id=user_id,
@@ -117,7 +117,7 @@ async def login(
 
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
+            status_code=status.HTTP_401_UNAUTHORIZED, #when users are not yet authenticated
             detail="Invalid email or password.",
             headers={"WWW-Authenticate": "Bearer"},
         )

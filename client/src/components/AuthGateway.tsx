@@ -338,22 +338,20 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({ onAuthSuccess, apiBase
             <button
               type="button"
               onClick={() => handleTabSwitch('LOGIN')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                mode === 'LOGIN'
-                  ? 'bg-white dark:bg-[#1C2333] text-gray-950 dark:text-white shadow-sm border border-black/[0.08] dark:border-[#2B354C]'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white'
-              }`}
+              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${mode === 'LOGIN'
+                ? 'bg-white dark:bg-[#1C2333] text-gray-950 dark:text-white shadow-sm border border-black/[0.08] dark:border-[#2B354C]'
+                : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white'
+                }`}
             >
               Log in
             </button>
             <button
               type="button"
               onClick={() => handleTabSwitch('REGISTER')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                mode === 'REGISTER'
-                  ? 'bg-white dark:bg-[#1C2333] text-gray-950 dark:text-white shadow-sm border border-black/[0.08] dark:border-[#2B354C]'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white'
-              }`}
+              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${mode === 'REGISTER'
+                ? 'bg-white dark:bg-[#1C2333] text-gray-950 dark:text-white shadow-sm border border-black/[0.08] dark:border-[#2B354C]'
+                : 'text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white'
+                }`}
             >
               Create account
             </button>
@@ -373,7 +371,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({ onAuthSuccess, apiBase
             </p>
           </div>
 
-          {/* Social Auth (Google & Apple side-by-side) */}
+          {/* Social Auth handles authentication (Google & Apple side-by-side) */}
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
@@ -549,11 +547,26 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({ onAuthSuccess, apiBase
                 {isLoading
                   ? 'Authenticating...'
                   : mode === 'REGISTER'
-                  ? 'Create account'
-                  : 'Log in'}
+                    ? 'Create account'
+                    : 'Log in'}
               </span>
               {!isLoading && <ArrowRight className="w-4 h-4" />}
             </button>
+
+            {mode === 'LOGIN' && (
+              <div className="pt-1 flex items-center justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('agent.smith@mutex.core');
+                    setPassword('Password123!');
+                  }}
+                  className="text-[11px] text-gray-500 hover:text-[#3E4FFF] dark:hover:text-[#8D9BFF] transition-colors cursor-pointer"
+                >
+                  ⚡ Quick fill demo account (<span className="underline">agent.smith@mutex.core</span>)
+                </button>
+              </div>
+            )}
           </form>
 
           {/* Toggle between Login and Register */}
@@ -660,11 +673,10 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({ onAuthSuccess, apiBase
                 key={idx}
                 type="button"
                 onClick={() => setCurrentSlide(idx)}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  currentSlide === idx
-                    ? 'w-6 bg-[#3E4FFF]'
-                    : 'w-1.5 bg-black/20 dark:bg-[#252E44] hover:bg-gray-500'
-                }`}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${currentSlide === idx
+                  ? 'w-6 bg-[#3E4FFF]'
+                  : 'w-1.5 bg-black/20 dark:bg-[#252E44] hover:bg-gray-500'
+                  }`}
                 aria-label={`Go to slide ${idx + 1}`}
               />
             ))}

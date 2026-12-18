@@ -180,7 +180,7 @@ async def get_fixtures(
     tomorrow_end = tomorrow_start + timedelta(days=1)
     next_7_days_end = today_start + timedelta(days=7)
 
-    # 1. Fetch real fixtures directly from SportAPI.ai / Live Feeds
+    # 1. Fetch real fixtures directly from SportAPI.ai / Live Feeds for matches
     ext_fixtures = await SportsDataService.fetch_external_live_data()
     filtered: List[FixtureSummary] = []
 
@@ -258,7 +258,7 @@ async def get_fixtures(
             h_rat = TEAM_RATINGS.get(h_key, 78)
             a_rat = TEAM_RATINGS.get(a_key, 78)
 
-            # Compute actual Poisson, Form & Rating metrics
+            # Compute actual Poisson, Form & Rating metrics and stats
             metrics = AIPredictionEngine.calculate_match_metrics(
                 h_team_name,
                 a_team_name,

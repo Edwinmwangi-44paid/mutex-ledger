@@ -57,7 +57,7 @@ async def test_create_and_transfer_wallets():
         assert t_data["status"] == "success"
         assert t_data["idempotency_key"] == idempotency_key
 
-        # Re-send same request with same idempotency key (Idempotency test)
+        # Re-send same request with same idempotency key (Idempotency test)  - prevents double spendings
         t_res_repeat = await client.post("/api/v1/wallets/transfer", json=transfer_payload, headers=headers)
         assert t_res_repeat.status_code == 200
         assert t_res_repeat.json()["id"] == t_data["id"]

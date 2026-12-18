@@ -66,7 +66,7 @@ async def global_omni_search(q: str = Query(..., min_length=1), session: AsyncSe
 
     total_results = len(crypto_matches) + len(entertainment_matches) + len(sports_matches)
 
-    # Contextual AI Synopsis
+    # Contextual AI Synopsis for analysis purposes
     ai_synopsis = None
     if total_results > 0:
         top_item = (crypto_matches + sports_matches + entertainment_matches)[0]

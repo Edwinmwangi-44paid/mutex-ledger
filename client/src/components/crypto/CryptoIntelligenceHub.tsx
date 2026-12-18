@@ -187,7 +187,7 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
     });
   };
 
-  // Reset page and reload on tab or search change this page meant for the page and search
+  // Reset page and reload on tab or search change this page meant for the page and search -reset  page
   useEffect(() => {
     setPage(1);
     fetchAssetPage(1, true);
@@ -315,7 +315,7 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
         </div>
       </div>
 
-      {/* SKELETON LOADING FRAME (Rendered when loading initial data) */}
+      {/* SKELETON LOADING FRAME (Rendered when loading initial data)  - here basically where screen is loading */}
       {loadingInitial ? (
         <div className="space-y-6 animate-pulse">
           {/* Skeleton Metrics Grid */}
@@ -363,7 +363,7 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
         </div>
       ) : (
         <>
-          {/* Overview Metric Cards */}
+          {/* Overview Metric Cards  this metric cards */}
           {overview && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4.5 rounded-2xl micro-card border border-black/[0.08] dark:border-white/[0.07] space-y-1.5 shadow-sm">

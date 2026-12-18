@@ -187,7 +187,7 @@ class Transaction(Base):
 class LedgerEntry(Base):
     __tablename__ = "ledger_entries"
 
-    # id (BigInt auto-increment)
+    # id (BigInt auto-increment) for incremeting purposes
     id: Mapped[int] = mapped_column(
         Integer().with_variant(BigInteger, "postgresql"), primary_key=True, autoincrement=True
     )

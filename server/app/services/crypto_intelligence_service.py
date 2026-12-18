@@ -230,7 +230,7 @@ class CryptoIntelligenceService:
             except Exception as e:
                 logger.error(f"Failed to load forex catalog: {e}")
 
-        # 3. Expand US Stocks from Finnhub catalog
+        # 3. Expand US Stocks from Finnhub catalog - stocks
         stocks_file = os.path.join(data_dir, "finnhub_stocks.json")
         if os.path.exists(stocks_file):
             try:
@@ -470,7 +470,7 @@ class CryptoIntelligenceService:
         uncached_stocks = []
         binance_symbols_to_fetch = []
 
-        # Route assets to their proper data provider
+        # Route assets to their proper data provider - depends on different assest
         for asset in target_assets:
             cat = asset.get("category")
             if cat == "crypto":
@@ -505,7 +505,7 @@ class CryptoIntelligenceService:
             if binance_symbols_to_fetch:
                 tasks.append(cls._update_binance_crypto_tickers(client, binance_symbols_to_fetch[:8]))
 
-            # 3. Fetch Stock quotes via Finnhub
+            # 3. Fetch Stock quotes via Finnhub - fectching stock and prices
             async def fetch_stock_quote(st_asset: Dict[str, Any]):
                 fh_sym = st_asset.get("finnhub_symbol")
                 if not fh_sym:
@@ -537,7 +537,7 @@ class CryptoIntelligenceService:
             if tasks:
                 await asyncio.gather(*tasks, return_exceptions=True)
 
-        # Apply updated forex rates & crypto cache to target_assets
+        # Apply updated forex rates & crypto cache to target_assets  - all necessary assets
         rates = cls._FOREX_RATES_CACHE
         for a in target_assets:
             cat = a.get("category")
@@ -551,7 +551,7 @@ class CryptoIntelligenceService:
                     if "XAU_USD" in cls._COMMODITY_LIVE_CACHE:
                         gold_usd, gold_ch, _ = cls._COMMODITY_LIVE_CACHE["XAU_USD"]
                     else:
-                        # Fallback to FXRatesAPI or spot baseline
+                        # Fallback to FXRatesAPI or spot  - gold spot purposes
                         raw_xau = rates.get("XAU") if rates else None
                         if raw_xau and isinstance(raw_xau, (int, float)) and raw_xau > 0:
                             gold_usd = 1.0 / raw_xau if raw_xau < 1.0 else float(raw_xau)
@@ -857,7 +857,7 @@ class CryptoIntelligenceService:
         resistance_1 = round(price * 1.035, 4 if price < 10 else 2)
         resistance_2 = round(price * 1.08, 4 if price < 10 else 2)
 
-        # Base algorithmic signal
+        # Base algorithmic signal  - for the base
         if change > 3.0:
             signal = "BUY (BULLISH ORDER FLOW)"
             signal_color = "#10B981"
@@ -884,7 +884,7 @@ class CryptoIntelligenceService:
         issued_date_eat = now_eat.strftime("%Y-%m-%d")
         issued_time_eat = now_eat.strftime("%H:%M EAT")
 
-        # Deep Gemini ICT CIT and SMC integration
+        # Deep Gemini ICT CIT and SMC integration -   for deep  analysisi ict strategy
         ict_smc_data: Optional[Dict[str, Any]] = None
         try:
             from app.services.gemini_ai_service import GeminiAIService

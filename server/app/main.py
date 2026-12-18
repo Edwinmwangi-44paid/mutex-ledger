@@ -119,7 +119,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Cross-Origin Resource Sharing (CORS) Configuration
+# Cross-Origin Resource Sharing (CORS) Configuration allows the fronrend to get information from the backend
 raw_origins = [o.strip() for o in settings.ALLOWED_ORIGINS.split(",") if o.strip()]
 default_origins = [
     "http://localhost:5173",

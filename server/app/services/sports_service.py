@@ -26,7 +26,7 @@ class SportsDataService:
     """
 
     _CACHE: Dict[str, Any] = {}
-    _CACHE_TTL: int = 30  # seconds - fast live synchronization
+    _CACHE_TTL: int = 30  # seconds - fast live synchronization  - live sync
 
     LEAGUES_DATA = [
         {

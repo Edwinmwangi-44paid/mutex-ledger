@@ -481,7 +481,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
 
       const formattedCandles: CandlestickData<Time>[] = [];
       const lineData: LineData<Time>[] = [];
-      const volumeData: any[] = [];
+      const volumeData: any[] = [];// this voulume depending on what is being traded be it the new or upcoming trading events
 
       rawCandles.forEach((c) => {
         const t = (c.time ?? Math.floor(new Date(c.timestamp).getTime() / 1000)) as Time;

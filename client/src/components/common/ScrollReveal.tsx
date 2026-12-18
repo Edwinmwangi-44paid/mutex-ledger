@@ -14,7 +14,7 @@ interface ScrollRevealProps {
 /**
  * ScrollReveal: Premium Micro1 / Apple-style scroll reveal component.
  * Uses IntersectionObserver for 60fps hardware-accelerated entry animation
- * without pulling in heavy animation dependencies.
+ * without pulling in heavy animation dependencies. micro 11 font size  and type 
  */
 export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   children,
@@ -33,7 +33,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     const node = domRef.current;
     if (!node) return;
 
-    // Fallback if browser doesn't support IntersectionObserver
+    // Fallback if browser doesn't support Intersection Observer
     if (!('IntersectionObserver' in window)) {
       setIsVisible(true);
       return;
