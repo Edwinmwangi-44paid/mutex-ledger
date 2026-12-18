@@ -21,14 +21,19 @@ export interface EmaPoint {
 
 export type WsStatus = 'OPEN' | 'CONNECTING' | 'CLOSED';
 
-const BINANCE_PAIR_MAP: Record<string, string> = {
-  BTC: 'BTCUSDT',
-  BTCUSD: 'BTCUSDT',
-  ETH: 'ETHUSDT',
-  ETHUSD: 'ETHUSDT',
-  SOL: 'SOLUSDT',
-  SOLUSD: 'SOLUSDT',
-};
+const FOREX_AND_STOCKS = new Set([
+  'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD',
+  'XAUUSD', 'XAGUSD', 'AAPL', 'NVDA', 'TSLA', 'MSFT', 'AMZN', 'GOOGL', 'META', 'SPY', 'QQQ',
+]);
+
+function resolveBinancePair(symbol: string): string | null {
+  const upper = symbol.toUpperCase().trim();
+  if (FOREX_AND_STOCKS.has(upper)) return null;
+  if (upper.endsWith('USDT')) return upper;
+  if (upper.endsWith('USD') && upper.length > 3) return `${upper.slice(0, -3)}USDT`;
+  if (/^[A-Z0-9]{2,6}$/.test(upper)) return `${upper}USDT`;
+  return null;
+}
 
 const BINANCE_INTERVAL_MAP: Record<string, string> = {
   '1m': '1m',
@@ -74,8 +79,7 @@ export function useMarketData(symbol: string, interval: string) {
   }, []);
 
   const loadMoreHistory = useCallback(async () => {
-    const upper = symbol.toUpperCase();
-    const binancePair = BINANCE_PAIR_MAP[upper];
+    const binancePair = resolveBinancePair(symbol);
     const binanceInterval = BINANCE_INTERVAL_MAP[interval] || '1h';
     const current = candlesRef.current;
 
@@ -135,8 +139,7 @@ export function useMarketData(symbol: string, interval: string) {
       wsRef.current = null;
     }
 
-    const upper = symbol.toUpperCase();
-    const binancePair = BINANCE_PAIR_MAP[upper];
+    const binancePair = resolveBinancePair(symbol);
     const binanceInterval = BINANCE_INTERVAL_MAP[interval] || '1h';
 
     const loadCrypto = async (pair: string) => {
