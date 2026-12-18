@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   TrendingUp,
   Search,
@@ -25,6 +26,7 @@ interface CryptoIntelligenceHubProps {
 }
 
 export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ apiBase }) => {
+  const navigate = useNavigate();
   const [overview, setOverview] = useState<any>(null);
   const [coins, setCoins] = useState<any[]>([]);
   const [selectedCoin, setSelectedCoin] = useState<any>(null);
@@ -139,7 +141,7 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
           });
         }
       } catch {
-        /* ignore polling errors */
+        /* ignore polling errors  - basically polling errors removed */
       }
     }, 8000);
 
@@ -530,7 +532,9 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
 
                 {/* Interactive SVG Chart Canvas (Candlestick + Line Modes) with Pro Fullscreen Click */}
                 <div
-                  onClick={() => setIsTradingModalOpen(true)}
+                  onClick={() =>
+                    navigate(`/tradingview/terminal?symbol=${encodeURIComponent(selectedCoin?.symbol || 'BTCUSD')}`)
+                  }
                   className="group/canvas h-80 relative flex items-center justify-center bg-black/[0.02] dark:bg-black/50 rounded-2xl border border-black/[0.08] dark:border-white/[0.06] p-3 sm:p-4 shadow-inner cursor-pointer transition-all hover:border-[#3E4FFF]/50 hover:shadow-lg hover:shadow-[#3E4FFF]/5 overflow-hidden"
                   title="Click to launch full GoCharting Live Pro Terminal"
                 >
@@ -613,7 +617,7 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
                               );
                             })}
 
-                            {/* Boundary separator line between candle drawing area and price axis */}
+                            {/* Boundary separator line between candle drawing area and price axisv - this  axis depend on its length */}
                             <line
                               x1={leftMargin + chartW}
                               y1={topPadding}
@@ -622,7 +626,7 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
                               stroke="rgba(255,255,255,0.08)"
                             />
 
-                            {/* CANDLESTICK MODE */}
+                            {/* CANDLESTICK MODE - forex candle stick */}
                             {chartType === 'candlestick' &&
                               candles.map((c: any, idx: number) => {
                                 const x = leftMargin + (idx / Math.max(1, candles.length - 1)) * chartW;
@@ -655,7 +659,7 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
                                 );
                               })}
 
-                            {/* LINE MODE */}
+                            {/* LINE MODE this basically for line chart purposes */}
                             {chartType === 'line' &&
                               (() => {
                                 const coords = candles.map((p: any, idx: number) => {
@@ -718,7 +722,7 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
                               stroke="rgba(255,255,255,0.08)"
                             />
 
-                            {/* Real Date/Time Ticks on X-Axis */}
+                            {/* Real Date/Time Ticks on X-Axis - basicall time and date for it */}
                             {[0, 0.25, 0.5, 0.75, 1].map((pct, idx) => {
                               const candleIndex = Math.min(
                                 candles.length - 1,
@@ -761,7 +765,7 @@ export const CryptoIntelligenceHub: React.FC<CryptoIntelligenceHubProps> = ({ ap
                   )}
                 </div>
 
-                {/* In-depth Asset Metrics */}
+                {/* In-depth Asset Metrics - this  for analysis mostly*/}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
                   <div className="p-3.5 rounded-xl bg-black/[0.02] dark:bg-[#0F121A] border border-black/[0.06] dark:border-[#1B212D]">
                     <div className="text-[11px] text-gray-500 font-medium">Market Capitalization</div>
