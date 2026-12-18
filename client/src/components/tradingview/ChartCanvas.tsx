@@ -789,8 +789,9 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         const y = Math.min(pts[0].y, pts[1].y);
         const w = Math.abs(pts[1].x - pts[0].x);
         const h = Math.abs(pts[1].y - pts[0].y);
-        ctx.fillStyle = 'rgba(41, 98, 255, 0.12)';
-        ctx.strokeStyle = '#2962FF';
+        const baseColor = item.color || '#2962FF';
+        ctx.fillStyle = `${baseColor}24`;
+        ctx.strokeStyle = baseColor;
         ctx.fillRect(x, y, w, h);
         ctx.strokeRect(x, y, w, h);
       } else if (item.tool === 'arrow' && pts.length >= 2) {
@@ -1257,6 +1258,21 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
               <span className="text-[10px] font-mono uppercase text-slate-400 dark:text-[#787B86] pr-1.5 border-r border-slate-200 dark:border-[#2A2E39]">
                 {selectedDrawing.tool.replace('_', ' ')}
               </span>
+              {onUpdateDrawing && (
+                <div className="flex items-center gap-1 px-1.5 border-r border-slate-200 dark:border-[#2A2E39]">
+                  {['#2962FF', '#089981', '#F23645', '#F59E0B', '#8B5CF6', '#64748B'].map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => onUpdateDrawing({ ...selectedDrawing, color: c })}
+                      style={{ backgroundColor: c }}
+                      className={`w-3.5 h-3.5 rounded-full cursor-pointer transition-transform hover:scale-110 ${
+                        (selectedDrawing.color || '#2962FF') === c ? 'ring-2 ring-offset-1 ring-slate-400' : ''
+                      }`}
+                      title={`Color ${c}`}
+                    />
+                  ))}
+                </div>
+              )}
               {onCloneDrawing && (
                 <button
                   onClick={() => onCloneDrawing(selectedDrawing)}
