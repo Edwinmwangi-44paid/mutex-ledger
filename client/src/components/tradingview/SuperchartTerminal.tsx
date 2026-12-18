@@ -290,7 +290,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
     <div className="w-full h-screen bg-white dark:bg-[#131722] text-slate-800 dark:text-[#D1D4DC] flex flex-col overflow-hidden select-none font-sans">
       {/* 1. TOP HEADER BAR (42px) */}
       <TopToolbar
-        currentSymbol={currentSymbol}
+        currentSymbol={currentSymbol}// for symbols only
         onSelectSymbol={(sym) => setCurrentSymbol(sym)}
         availableSymbols={availableSymbols}
         timeframe={timeframe}
@@ -314,7 +314,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
 
       {/* 2. MAIN BODY (LEFT DRAWING BAR + CHART CANVAS + RIGHT WATCHLIST) */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Left Drawing Toolbar (48px) */}
+        {/* Left Drawing Toolbar (48px) - tool for  easy drawing */}
         <DrawingSidebar
           activeTool={activeDrawingTool}
           onSelectTool={(tool) => setActiveDrawingTool(tool)}
@@ -337,13 +337,24 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
           onUpdateIndicators={setIndicators}
           activeDrawingTool={activeDrawingTool}
           onDrawingComplete={handleDrawingComplete}
+          onDeleteDrawing={(id) => setDrawings((prev) => prev.filter((d) => d.id !== id))}
+          onCloneDrawing={(drawing) =>
+            setDrawings((prev) => [
+              ...prev,
+              {
+                ...drawing,
+                id: `${drawing.id}_clone_${Date.now()}`,
+                points: drawing.points.map((p) => ({ ...p, x: p.x + 20, y: p.y + 20 })),
+              },
+            ])
+          }
           drawings={drawings}
           drawingsHidden={drawingsHidden}
           drawingsLocked={drawingsLocked}
           gridlinesVisible={gridlinesVisible}
           percentScale={percentScale}
           logScale={logScale}
-          autoScale={autoScale}
+          autoScale={autoScale}//autoscale
           currentSymbol={currentSymbol}
           timeframe={timeframe}
         />
@@ -362,12 +373,12 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
                 symbol: sym,
                 name: sym,
                 last: 100,
-                change: 0,
+                change: 0,//change
                 changePct: 0,
                 category: 'Custom',
               },
             ]);
-            setAvailableSymbols((prev) => [
+            setAvailableSymbols((prev) => [// this for  all the availanle symbols basically
               ...prev,
               { id: sym.toLowerCase(), symbol: sym, name: sym, category: 'Custom' },
             ]);
@@ -380,7 +391,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
 
       {/* 3. BOTTOM FOOTER BAR THIS FOR OUR CLASSICAL FOOTER(32px) */}
       <BottomFooter
-        onRangeZoom={handleRangeZoom}
+        onRangeZoom={handleRangeZoom}// this basically the footer
         percentScale={percentScale}
         onTogglePercentScale={() => setPercentScale((prev) => !prev)}
         logScale={logScale}

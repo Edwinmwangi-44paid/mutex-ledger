@@ -13,10 +13,10 @@ import {
   AreaSeries,
   PriceScaleMode,
 } from 'lightweight-charts';
-import { Eye, EyeOff, Settings, X } from 'lucide-react';
+import { Eye, EyeOff, Settings, X, Copy, Lock, Trash2 } from 'lucide-react';
 import { ChartStyleType, DrawingItem, DrawingToolId, IndicatorSettings, OHLCData, Point } from './types';
 import { useMarketData } from '../../hooks/useMarketData';
-// for all marketdata anlysis
+// for all marketdata analysis
 export interface ChartCanvasHandle {
   getChartCanvas: () => HTMLCanvasElement | null;
   setVisibleRange: (fromLogical: number, toLogical: number) => void;
@@ -32,6 +32,8 @@ interface ChartCanvasProps {
   onUpdateIndicators: (updater: (prev: IndicatorSettings) => IndicatorSettings) => void;
   activeDrawingTool: DrawingToolId;
   onDrawingComplete: (drawing: DrawingItem) => void;
+  onDeleteDrawing?: (id: string) => void;
+  onCloneDrawing?: (drawing: DrawingItem) => void;
   drawings: DrawingItem[];
   drawingsHidden: boolean;
   drawingsLocked: boolean;
@@ -52,6 +54,8 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       onUpdateIndicators,
       activeDrawingTool,
       onDrawingComplete,
+      onDeleteDrawing,
+      onCloneDrawing,
       drawings,
       drawingsHidden,
       drawingsLocked,
@@ -175,6 +179,44 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     // In-progress drawing state for the app neccessary drawing
     const [isDrawing, setIsDrawing] = useState<boolean>(false);
     const [currentDrawingPoints, setCurrentDrawingPoints] = useState<Point[]>([]);
+    const [contextMenu, setContextMenu] = useState<{
+      x: number;
+      y: number;
+      drawing: DrawingItem;
+    } | null>(null);
+
+    const findDrawingAtPoint = (x: number, y: number): DrawingItem | null => {
+      const threshold = 14;
+      for (let i = drawings.length - 1; i >= 0; i--) {
+        const d = drawings[i];
+        const pts = d.points;
+        if (!pts || pts.length === 0) continue;
+        if (d.tool === 'vertical_line' && Math.abs(x - pts[0].x) <= threshold) return d;
+        if (d.tool === 'ray' && Math.abs(y - pts[0].y) <= threshold) return d;
+        if (pts.some((p) => Math.hypot(p.x - x, p.y - y) <= threshold)) return d;
+        if (pts.length >= 2) {
+          const minX = Math.min(pts[0].x, pts[1].x) - threshold;
+          const maxX = Math.max(pts[0].x, pts[1].x) + threshold;
+          const minY = Math.min(pts[0].y, pts[1].y) - threshold;
+          const maxY = Math.max(pts[0].y, pts[1].y) + threshold;
+          if (x >= minX && x <= maxX && y >= minY && y <= maxY) return d;
+        }
+      }
+      return null;
+    };
+
+    const handleCanvasContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const hit = findDrawingAtPoint(x, y);
+      if (hit) {
+        e.preventDefault();
+        setContextMenu({ x, y, drawing: hit });
+      } else {
+        setContextMenu(null);
+      }
+    };
 
     useImperativeHandle(ref, () => ({
       getChartCanvas: () => {
@@ -874,7 +916,11 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     const activeOHLC = hoveredOHLC || latestOHLC;
 
     return (
-      <div className="flex-1 w-full h-full relative overflow-hidden bg-white dark:bg-[#131722] select-none">
+      <div
+        onContextMenu={handleCanvasContextMenu}
+        onClick={() => contextMenu && setContextMenu(null)}
+        className="flex-1 w-full h-full relative overflow-hidden bg-white dark:bg-[#131722] select-none"
+      >
         {/* Dynamic Live Top-Left OHLC Legend Header */}
         <div className="absolute top-2 left-3 z-20 pointer-events-none flex flex-col gap-1 font-mono text-[11px]">
           {/* Symbol + OHLC */}
@@ -1002,6 +1048,55 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           className={`absolute inset-0 z-10 ${activeDrawingTool === 'cursor' ? 'pointer-events-none' : 'cursor-crosshair'
             }`}
         />
+
+        {/* Right-Click Context Menu for Drawings */}
+        {contextMenu && (
+          <div
+            style={{ left: contextMenu.x, top: contextMenu.y }}
+            onClick={(e) => e.stopPropagation()}
+            className="absolute z-50 w-52 rounded-lg bg-white dark:bg-[#1E222D] border border-slate-200 dark:border-[#2A2E39] shadow-2xl py-1.5 text-xs text-slate-800 dark:text-[#D1D4DC]"
+          >
+            <div className="px-3 py-1 text-[10px] uppercase font-mono text-slate-400 dark:text-[#787B86] border-b border-slate-100 dark:border-[#2A2E39] mb-1">
+              {contextMenu.drawing.tool.replace('_', ' ')}
+            </div>
+            {onCloneDrawing && (
+              <button
+                onClick={() => {
+                  onCloneDrawing(contextMenu.drawing);
+                  setContextMenu(null);
+                }}
+                className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-slate-100 dark:hover:bg-[#2A2E39] transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <Copy className="w-3.5 h-3.5" /> Clone
+                </span>
+                <span className="text-[10px] text-slate-400 font-mono">Ctrl+Drag</span>
+              </button>
+            )}
+            <div className="my-1 border-t border-slate-100 dark:border-[#2A2E39]" />
+            <div className="px-3 py-1.5 flex items-center gap-2 text-slate-400 dark:text-[#787B86]">
+              <Lock className="w-3.5 h-3.5" /> {drawingsLocked ? 'Locked' : 'Unlocked'}
+            </div>
+            <div className="px-3 py-1.5 flex items-center gap-2 text-slate-400 dark:text-[#787B86]">
+              <Eye className="w-3.5 h-3.5" /> {drawingsHidden ? 'Hidden' : 'Visible'}
+            </div>
+            <div className="my-1 border-t border-slate-100 dark:border-[#2A2E39]" />
+            {onDeleteDrawing && (
+              <button
+                onClick={() => {
+                  onDeleteDrawing(contextMenu.drawing.id);
+                  setContextMenu(null);
+                }}
+                className="w-full px-3 py-1.5 flex items-center justify-between text-[#F23645] hover:bg-rose-50 dark:hover:bg-[#F23645]/10 transition-colors cursor-pointer font-medium"
+              >
+                <span className="flex items-center gap-2">
+                  <Trash2 className="w-3.5 h-3.5" /> Remove
+                </span>
+                <span className="text-[10px] font-mono">Del</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     );
   }
