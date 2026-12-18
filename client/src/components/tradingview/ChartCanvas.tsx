@@ -80,9 +80,11 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
 
     const { candles: liveCandles, volumes: liveVolumes, ema20: liveEma20, loadMoreHistory } = useMarketData(currentSymbol, '1h');
     const hasFitRef = useRef(false);
+    const prevLengthRef = useRef(0);
 
     useEffect(() => {
       hasFitRef.current = false;
+      prevLengthRef.current = 0;
     }, [currentSymbol]);// all symbols and timeframe purposes
 
     useEffect(() => {
@@ -95,6 +97,9 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         low: c.low,
         close: c.close,
       }));
+
+      const prevLen = prevLengthRef.current;
+      const prevRange = hasFitRef.current ? chartRef.current.timeScale().getVisibleLogicalRange() : null;
 
       if (chartStyle === 'candles' || chartStyle === 'hollow') {
         (mainSeriesRef.current as ISeriesApi<'Candlestick'>).setData(formatted);// all the formatted candlestick file basiaccly
@@ -140,7 +145,15 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           to: total + 5,
         });
         hasFitRef.current = true;
+      } else if (prevLen > 0 && liveCandles.length - prevLen > 1 && prevRange) {
+        // Preserve exact scroll/zoom position when older historical candles are prepended
+        const delta = liveCandles.length - prevLen;
+        chartRef.current.timeScale().setVisibleLogicalRange({
+          from: prevRange.from + delta,
+          to: prevRange.to + delta,
+        });
       }
+      prevLengthRef.current = liveCandles.length;
     }, [liveCandles, liveVolumes, liveEma20, chartStyle]);
 
     useEffect(() => {
@@ -483,6 +496,9 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           color: cl >= o ? 'rgba(8, 153, 129, 0.25)' : 'rgba(242, 54, 69, 0.25)',
         });
       });
+
+      const prevLen = prevLengthRef.current;
+      const prevRange = hasFitRef.current ? chartRef.current.timeScale().getVisibleLogicalRange() : null;
 
       if (chartStyle === 'candles' || chartStyle === 'hollow') {
         (mainSeriesRef.current as ISeriesApi<'Candlestick'>).setData(formattedCandles);
