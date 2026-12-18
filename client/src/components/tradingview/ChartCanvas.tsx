@@ -918,22 +918,47 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         const targetPrice = mainSeriesRef.current?.coordinateToPrice(targetY) ?? 0;
         const stopPrice = mainSeriesRef.current?.coordinateToPrice(stopY) ?? 0;
         const pipSize = entryPrice > 0 && entryPrice < 20 ? 0.0001 : 0.1;
-        const rewardPips = Math.round(Math.abs(targetPrice - entryPrice) / pipSize);
-        const riskPips = Math.round(Math.abs(entryPrice - stopPrice) / pipSize);
+        const rewardDiff = Math.abs(targetPrice - entryPrice);
+        const riskDiff = Math.abs(entryPrice - stopPrice);
+        const rewardPips = Math.round(rewardDiff / pipSize);
+        const riskPips = Math.round(riskDiff / pipSize);
+        const rewardPct = entryPrice > 0 ? ((rewardDiff / entryPrice) * 100).toFixed(2) : '0.00';
+        const riskPct = entryPrice > 0 ? ((riskDiff / entryPrice) * 100).toFixed(2) : '0.00';
         const rr = riskPips > 0 ? (rewardPips / riskPips).toFixed(2) : '0.00';
 
-        ctx.font = 'bold 10px monospace';
-        ctx.fillStyle = '#089981';
-        ctx.fillText(
-          `${isLong ? 'LONG' : 'SHORT'} TP: +${rewardPips} pips`,
-          leftX + 6,
-          isLong ? Math.min(entryY, targetY) + 13 : Math.max(entryY, targetY) - 5
+        const drawPill = (text: string, x: number, y: number, bg: string) => {
+          ctx.font = 'bold 11px sans-serif';
+          const padX = 8;
+          const tw = ctx.measureText(text).width + padX * 2;
+          const th = 20;
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.roundRect(x, y, tw, th, 4);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(text, x + padX, y + 14);
+        };
+
+        const tpTopY = isLong ? Math.min(entryY, targetY) - 24 : Math.max(entryY, targetY) + 4;
+        const slBottomY = isLong ? Math.max(entryY, stopY) + 4 : Math.min(entryY, stopY) - 24;
+
+        drawPill(
+          `Target: ${rewardDiff.toFixed(2)} (${rewardPct}%) ${rewardPips.toLocaleString()} pips`,
+          leftX,
+          tpTopY,
+          '#089981'
         );
-        ctx.fillStyle = '#F23645';
-        ctx.fillText(
-          `SL: -${riskPips} pips  |  R:R 1:${rr}`,
-          leftX + 6,
-          isLong ? Math.max(entryY, stopY) - 5 : Math.min(entryY, stopY) + 13
+        drawPill(
+          `Risk/Reward Ratio: 1 : ${rr}`,
+          leftX + 4,
+          entryY - 10,
+          '#1E222D'
+        );
+        drawPill(
+          `Stop: ${riskDiff.toFixed(2)} (${riskPct}%) ${riskPips.toLocaleString()} pips`,
+          leftX,
+          slBottomY,
+          '#F23645'
         );
       } else if (item.tool === 'ruler' && pts.length >= 2) {
         ctx.strokeStyle = '#2962FF';
