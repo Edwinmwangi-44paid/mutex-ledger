@@ -86,7 +86,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
   const chartCanvasRef = useRef<ChartCanvasHandle | null>(null);
   const finnhubClientRef = useRef<FinnhubClient | null>(null);
 
-  // Map timeframe pills to backend API format
+  // Map timeframe pills to backend API format - this basically the backend pupose
   const getBackendTf = (tf: TimeframeId): string => {
     switch (tf) {
       case '1m':
@@ -144,7 +144,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
     fetchCandles();
   }, [fetchCandles]);
 
-  // Connect WebSocket live quotes
+  // Connect WebSocket live quotes -  this mostly for the live quotes purpose mostly
   useEffect(() => {
     const client = new FinnhubClient({
       apiKey: 'dbpjv1hr01qr0r9nu7dgdbpjv1hr01qr0r9nu7e0',
@@ -227,15 +227,15 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
   // Fullscreen toggle
   const handleToggleFullscreen = () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      document.documentElement.requestFullscreen().catch(() => { });
       setIsFullscreen(true);
     } else {
-      document.exitFullscreen().catch(() => {});
+      document.exitFullscreen().catch(() => { });
       setIsFullscreen(false);
     }
   };
 
-  // Range zoom buttons
+  // Range zoom buttons - thsi handles zoom or trading view chat time zones
   const handleRangeZoom = (range: '1D' | '5D' | '1M' | '3M' | '6M' | 'YTD' | '1Y' | 'All') => {
     if (!chartCanvasRef.current) return;
     const len = candles.length;
@@ -319,7 +319,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
           drawingsCount={drawings.length}
         />
 
-        {/* Center Interactive Canvas */}
+        {/* Center Interactive Canvas this where the canvas  and price  action is mostly*/}
         <ChartCanvas
           ref={chartCanvasRef}
           candles={candles}
@@ -336,6 +336,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
           logScale={logScale}
           autoScale={autoScale}
           currentSymbol={currentSymbol}
+          timeframe={timeframe}
         />
 
         {/* Right Watchlist & Asset Details (280px collapsible) */}
@@ -366,7 +367,7 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
         />
       </div>
 
-      {/* 3. BOTTOM FOOTER BAR (32px) */}
+      {/* 3. BOTTOM FOOTER BAR THIS FOR OUR CLASSICAL FOOTER(32px) */}
       <BottomFooter
         onRangeZoom={handleRangeZoom}
         percentScale={percentScale}

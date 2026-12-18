@@ -40,6 +40,7 @@ interface ChartCanvasProps {
   logScale: boolean;
   autoScale: boolean;
   currentSymbol: string;
+  timeframe: string;
 }
 
 export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
@@ -59,6 +60,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       logScale,
       autoScale,
       currentSymbol,
+      timeframe,
     },
     ref
   ) => {
@@ -78,14 +80,14 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     const [currentEmaVal, setCurrentEmaVal] = useState<number | null>(null);
     const [currentSmaVal, setCurrentSmaVal] = useState<number | null>(null);
 
-    const { candles: liveCandles, volumes: liveVolumes, ema20: liveEma20, loadMoreHistory } = useMarketData(currentSymbol, '1h');
+    const { candles: liveCandles, volumes: liveVolumes, ema20: liveEma20, loadMoreHistory } = useMarketData(currentSymbol, timeframe);
     const hasFitRef = useRef(false);
     const prevLengthRef = useRef(0);
 
     useEffect(() => {
       hasFitRef.current = false;
       prevLengthRef.current = 0;
-    }, [currentSymbol]);// all symbols and timeframe purposes
+    }, [currentSymbol, timeframe]);// all symbols and timeframe purposes
 
     useEffect(() => {
       if (!chartRef.current || !mainSeriesRef.current || liveCandles.length === 0) return;
@@ -218,7 +220,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         grid: {
           vertLines: {
             color: document.documentElement.classList.contains('dark') ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 23, 42, 0.06)',
-            style: 1,
+            style: 1,//  this lines fall through the grid
           },
           horzLines: {
             color: document.documentElement.classList.contains('dark') ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 23, 42, 0.06)',
@@ -291,7 +293,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       });
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-      // Volume Histogram on bottom 20%
+      // Volume Histogram on bottom 20% this tha volume on the trading chart basically
       const volumeSeries = chart.addSeries(HistogramSeries, {
         priceFormat: { type: 'volume' },
         priceScaleId: 'volume',
@@ -348,7 +350,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
           const l = data.low ?? data.value;
           const c = data.close ?? data.value;
           const change = c - o;
-          const changePercent = o > 0 ? (change / o) * 100 : 0;
+          const changePercent = o > 0 ? (change / o) * 100 : 0;// for percent
 
           setHoveredOHLC({
             time: Number(param.time),
@@ -375,7 +377,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
         }
       });
 
-      // Resize observer
+      // Resize observer this  for observer on the chart basically
       const resizeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
           if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
