@@ -144,16 +144,35 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Session Expired Notification Banner */}
+      {/* Session Expired Notification Modal */}
       {sessionExpiredNotice && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] max-w-md w-[92%] rounded-xl border border-amber-500/40 bg-amber-500/15 backdrop-blur-md px-4 py-3 shadow-lg flex items-center justify-between gap-3 text-sm text-amber-200">
-          <span>Your login session has expired due to 30 minutes of inactivity. Please sign in again.</span>
-          <button
-            onClick={() => setSessionExpiredNotice(false)}
-            className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 transition-colors"
-          >
-            Dismiss
-          </button>
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl border border-amber-500/40 bg-white dark:bg-[#131722] p-6 shadow-2xl space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold text-lg">
+                !
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Login Session Expired
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Inactivity timeout (30 minutes)
+                </p>
+              </div>
+            </div>
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              For your security, you have been signed out because your session was idle for 30 minutes. Please sign in again to continue.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => setSessionExpiredNotice(false)}
+                className="px-4 py-2 rounded-lg bg-[#2962FF] hover:bg-[#1E53E5] text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                OK, Sign In
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
