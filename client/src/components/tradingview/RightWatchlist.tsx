@@ -339,11 +339,25 @@ export const RightWatchlist: React.FC<RightWatchlistProps> = ({
               )}
             </div>
           ) : activeTab === 'objects' ? (
-            <div className="p-4 space-y-3">
+            <div className="p-4 space-y-3 overflow-y-auto flex-1">
               <span className="font-bold text-slate-900 dark:text-white text-sm">Object Tree</span>
               <p className="text-slate-500 dark:text-[#787B86] text-xs">
-                Inspect and organize active series, drawings, indicators, and annotations on canvas.
+                Active series and overlays on {currentSymbol}.
               </p>
+              <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-[#2A2E39] text-xs font-mono">
+                <div className="flex items-center justify-between px-2.5 py-2 rounded bg-slate-100 dark:bg-[#1E222D]">
+                  <span className="font-semibold text-slate-900 dark:text-white">{currentSymbol} Price Series</span>
+                  <span className="text-[10px] text-[#089981]">ACTIVE</span>
+                </div>
+                <div className="flex items-center justify-between px-2.5 py-2 rounded bg-slate-100 dark:bg-[#1E222D]">
+                  <span className="font-semibold text-slate-900 dark:text-white">Volume Histogram</span>
+                  <span className="text-[10px] text-[#089981]">ACTIVE</span>
+                </div>
+                <div className="flex items-center justify-between px-2.5 py-2 rounded bg-slate-100 dark:bg-[#1E222D]">
+                  <span className="font-semibold text-slate-900 dark:text-white">Price Alerts</span>
+                  <span className="text-[10px] text-[#2962FF]">{alerts.length}</span>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="p-4 space-y-3 font-mono text-xs">
