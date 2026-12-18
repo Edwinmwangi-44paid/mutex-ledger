@@ -241,12 +241,6 @@ export const SuperchartTerminal: React.FC<SuperchartTerminalProps> = ({
     const len = candles.length;
     if (len === 0) return;
 
-    let bars = len;
-    switch (range) {
-      case '1D':
-        bars = Math.min(24, len);
-        break;
-      case '5D':
     const tfMinutesMap: Record<string, number> = {
       '1m': 1,
       '5m': 5,
