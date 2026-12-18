@@ -189,6 +189,7 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
       y: number;
       value: string;
     } | null>(null);
+    const [selectedDrawingId, setSelectedDrawingId] = useState<string | null>(null);
 
     const findDrawingAtPoint = (x: number, y: number): DrawingItem | null => {
       const threshold = 14;
@@ -994,7 +995,14 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
     return (
       <div
         onContextMenu={handleCanvasContextMenu}
-        onClick={() => contextMenu && setContextMenu(null)}
+        onClick={(e) => {
+          if (contextMenu) setContextMenu(null);
+          if (activeDrawingTool === 'cursor') {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const hit = findDrawingAtPoint(e.clientX - rect.left, e.clientY - rect.top);
+            setSelectedDrawingId(hit ? hit.id : null);
+          }
+        }}
         className="flex-1 w-full h-full relative overflow-hidden bg-white dark:bg-[#131722] select-none"
       >
         {/* Dynamic Live Top-Left OHLC Legend Header */}
@@ -1173,6 +1181,50 @@ export const ChartCanvas = forwardRef<ChartCanvasHandle, ChartCanvasProps>(
             </button>
           </div>
         )}
+
+        {/* Floating Drawing Shortcut Toolbar */}
+        {(() => {
+          const selectedDrawing = drawings.find((d) => d.id === selectedDrawingId);
+          if (!selectedDrawing) return null;
+          return (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="absolute top-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-[#1E222D]/95 border border-slate-200 dark:border-[#2A2E39] shadow-xl backdrop-blur-md text-slate-700 dark:text-[#D1D4DC]"
+            >
+              <span className="text-[10px] font-mono uppercase text-slate-400 dark:text-[#787B86] pr-1.5 border-r border-slate-200 dark:border-[#2A2E39]">
+                {selectedDrawing.tool.replace('_', ' ')}
+              </span>
+              {onCloneDrawing && (
+                <button
+                  onClick={() => onCloneDrawing(selectedDrawing)}
+                  className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-[#2A2E39] transition-colors cursor-pointer"
+                  title="Clone drawing"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
+              )}
+              {onDeleteDrawing && (
+                <button
+                  onClick={() => {
+                    onDeleteDrawing(selectedDrawing.id);
+                    setSelectedDrawingId(null);
+                  }}
+                  className="p-1.5 rounded hover:bg-rose-50 dark:hover:bg-[#F23645]/15 text-[#F23645] transition-colors cursor-pointer"
+                  title="Delete drawing"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                onClick={() => setSelectedDrawingId(null)}
+                className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-[#2A2E39] text-slate-400 transition-colors cursor-pointer"
+                title="Close toolbar"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          );
+        })()}
 
         {/* Right-Click Context Menu for Drawings */}
         {contextMenu && (
